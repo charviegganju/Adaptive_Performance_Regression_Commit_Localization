@@ -5,7 +5,10 @@ import glob
 import json
 import random
 
-import matplotlib.pyplot as plt
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
 
 from step2_sprt import Benchmark, fixed_test, sprt_test
 from step4_hybrid_retrieval import bm25_scores, build_query, commit_text, hybrid_rank, ranks
@@ -90,61 +93,66 @@ def random_order(instance):
     random.Random(instance["instance_id"]).shuffle(ids)
     return ids
 
-USE_LLM = PROVIDER != "mock"
-if not USE_LLM:
-    print("No LLM configured (LLM_PROVIDER not set): LLM methods are skipped, not faked.\n"
-          "Set LLM_PROVIDER (see step5_llm_ranker.py) and run again to add them.\n")
+def main():
+    USE_LLM = PROVIDER != "mock"
+    if not USE_LLM:
+        print("No LLM configured (LLM_PROVIDER not set): LLM methods are skipped, not faked.\n"
+              "Set LLM_PROVIDER (see step5_llm_ranker.py) and run again to add them.\n")
 
-rows = []
-for path in sorted(glob.glob("instances/*.json")):
-    instance = json.load(open(path))
-    measurements = json.load(open(path.replace("instances", "measurements")))
-    delta = max(instance["benchmark_context"]["observed_slowdown"] / 2, 0.01)
-    sprt = lambda b, x, y: sprt_test(b, x, y, delta)
+    rows = []
+    for path in sorted(glob.glob("instances/*.json")):
+        instance = json.load(open(path))
+        measurements = json.load(open(path.replace("instances", "measurements")))
+        delta = max(instance["benchmark_context"]["observed_slowdown"] / 2, 0.01)
+        sprt = lambda b, x, y: sprt_test(b, x, y, delta)
 
-    methods = {
-        "Linear scan, 10 runs": (linear_scan, fixed_test),
-        "Linear scan + SPRT": (linear_scan, sprt),
-        "Random order + SPRT": (lambda i, b, t: ranked_search(i, b, t, random_order), sprt),
-        "Keyword ranker + SPRT": (ranked_search, sprt),
-        "BM25 + SPRT": (lambda i, b, t: ranked_search(i, b, t, bm25_rank), sprt),
-        "Hybrid retrieval + SPRT": (lambda i, b, t: ranked_search(i, b, t, hybrid_rank), sprt),
-    }
-    if USE_LLM:
-        methods["LLM rank, 10 runs"] = (lambda i, b, t: ranked_search(i, b, t, llm_rank), fixed_test)
-        methods["LLM rank + SPRT (ours)"] = (lambda i, b, t: ranked_search(i, b, t, llm_rank), sprt)
-    methods["Oracle order + SPRT (bound)"] = (lambda i, b, t: ranked_search(i, b, t, oracle), sprt)
-    for name, (search, test) in methods.items():
-        bench = Benchmark(measurements)
-        found = search(instance, bench, test)
-        correct = found == instance["culprit_id"]
-        rows.append({"instance": instance["instance_id"], "delta": instance["meta"]["delta"],
-                     "window": instance["meta"].get("window", len(instance["commits"]) - 1),
-                     "method": name, "correct": correct, "executions": bench.executions})
-        print(f"{instance['instance_id']:14} {name:37} correct={correct}  runs={bench.executions}")
+        methods = {
+            "Linear scan, 10 runs": (linear_scan, fixed_test),
+            "Linear scan + SPRT": (linear_scan, sprt),
+            "Random order + SPRT": (lambda i, b, t: ranked_search(i, b, t, random_order), sprt),
+            "Keyword ranker + SPRT": (ranked_search, sprt),
+            "BM25 + SPRT": (lambda i, b, t: ranked_search(i, b, t, bm25_rank), sprt),
+            "Hybrid retrieval + SPRT": (lambda i, b, t: ranked_search(i, b, t, hybrid_rank), sprt),
+        }
+        if USE_LLM:
+            methods["LLM rank, 10 runs"] = (lambda i, b, t: ranked_search(i, b, t, llm_rank), fixed_test)
+            methods["LLM rank + SPRT (ours)"] = (lambda i, b, t: ranked_search(i, b, t, llm_rank), sprt)
+        methods["Oracle order + SPRT (bound)"] = (lambda i, b, t: ranked_search(i, b, t, oracle), sprt)
+        for name, (search, test) in methods.items():
+            bench = Benchmark(measurements)
+            found = search(instance, bench, test)
+            correct = found == instance["culprit_id"]
+            rows.append({"instance": instance["instance_id"], "delta": instance["meta"]["delta"],
+                         "window": instance["meta"].get("window", len(instance["commits"]) - 1),
+                         "method": name, "correct": correct, "executions": bench.executions})
+            print(f"{instance['instance_id']:14} {name:37} correct={correct}  runs={bench.executions}")
 
-with open("results.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=rows[0].keys())
-    writer.writeheader()
-    writer.writerows(rows)
+    with open("results.csv", "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer.writeheader()
+        writer.writerows(rows)
 
-print("\nSummary")
-names, avg_runs = [], []
-for name in dict.fromkeys(r["method"] for r in rows):
-    mine = [r for r in rows if r["method"] == name]
-    accuracy = sum(r["correct"] for r in mine) / len(mine)
-    runs = sum(r["executions"] for r in mine) / len(mine)
-    worst = max(r["executions"] for r in mine)
-    print(f"{name:37} accuracy={accuracy:.0%}  average runs={runs:5.1f}  worst case={worst}")
-    names.append(name)
-    avg_runs.append(runs)
+    print("\nSummary")
+    names, avg_runs = [], []
+    for name in dict.fromkeys(r["method"] for r in rows):
+        mine = [r for r in rows if r["method"] == name]
+        accuracy = sum(r["correct"] for r in mine) / len(mine)
+        runs = sum(r["executions"] for r in mine) / len(mine)
+        worst = max(r["executions"] for r in mine)
+        print(f"{name:37} accuracy={accuracy:.0%}  average runs={runs:5.1f}  worst case={worst}")
+        names.append(name)
+        avg_runs.append(runs)
 
-plt.figure(figsize=(9, 4.5))
-colors = ["tab:blue" if "(ours)" in n else "lightgrey" if "(bound)" in n else "grey" for n in names]
-plt.barh(names, avg_runs, color=colors)
-plt.gca().invert_yaxis()
-plt.xlabel("average benchmark runs needed")
-plt.title(f"Cost of finding the culprit commit ({len(rows) // len(names)} instances)")
-plt.tight_layout()
-plt.savefig("results.png", dpi=150)
-print("\nSaved results.csv and results.png")
+    plt.figure(figsize=(9, 4.5))
+    colors = ["tab:blue" if "(ours)" in n else "lightgrey" if "(bound)" in n else "grey" for n in names]
+    plt.barh(names, avg_runs, color=colors)
+    plt.gca().invert_yaxis()
+    plt.xlabel("average benchmark runs needed")
+    plt.title(f"Cost of finding the culprit commit ({len(rows) // len(names)} instances)")
+    plt.tight_layout()
+    plt.savefig("results.png", dpi=150)
+    print("\nSaved results.csv and results.png")
+
+
+if __name__ == "__main__":
+    main()

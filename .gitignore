@@ -9,3 +9,6 @@ NewProject/
 # generated
 real_cases/
 llm_results.json
+.pytest_cache/
+reports/*
+!reports/networkx-networkx-3.2-networkx-3.3.md

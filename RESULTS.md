@@ -98,6 +98,8 @@ inject into methods the benchmark calls.
 
 ## Regenerate
 
+`python run_all.py` runs all of the steps below in order (`--quick` skips step1, step6 and step7).
+
 ```
 python step1_make_instances.py
 python step4_hybrid_retrieval.py
