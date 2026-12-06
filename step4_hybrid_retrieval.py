@@ -28,16 +28,27 @@ def tokenize(text):
     return [w.lower() for w in words if len(w) > 1]
 
 
+def functions_text(commit):
+    """Changed / added / deleted functions from the PERFHOUND gateway (empty for old instance files)."""
+    names = commit.get("changed_functions", []) + commit.get("added_functions", []) + commit.get("deleted_functions", [])
+    return " ".join(n.replace("$", ".").replace("(", " ").replace(")", " ").replace(",", " ") for n in names)
+
+
 def commit_text(commit):
     added = [line[1:] for line in commit["diff"].split("\n")
              if line.startswith("+") and not line.startswith("+++")]
     headers = [line for line in commit["diff"].split("\n") if line.startswith("@@")]
-    return " ".join([commit["message"], " ".join(commit["files"]), " ".join(headers), " ".join(added)])
+    pr = commit.get("pr") or {}
+    return " ".join([commit["message"], pr.get("title", ""), " ".join(commit["files"]), functions_text(commit),
+                     " ".join(headers), " ".join(added)])
 
 
 def build_query(instance):
-    # benchmark id looks like: org__project#package.Class.method#params.json
-    method_path = instance["benchmark_context"]["benchmark"].split("#")[1]
+    # benchmark id looks like: org__project#package.Class.method#params.json  (or just Class.method)
+    bench = instance["benchmark_context"]["benchmark"]
+    method_path = bench.split("#")[1] if "#" in bench else bench.replace(".json", "")
+    if "." not in method_path:
+        return f"{method_path} slower performance regression extra work"
     cls, method = method_path.split(".")[-2:]
     cls = cls.replace("Bench", "").replace("Benchmark", "")
     return f"{cls} {method} slower performance regression extra work"

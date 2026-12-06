@@ -5,3 +5,9 @@ __pycache__/
 .env
 llm_cache/
 NewProject/
+
+# generated
+real_cases/
+llm_results.json
+sprt_check.csv
+sprt_check.png

@@ -2,3 +2,6 @@ numpy
 matplotlib
 scikit-learn
 sentence-transformers
+requests
+# PERFHOUND gateway (commits, changed functions, pull requests)
+perfhound @ git+https://github.com/Kanika1779/PERFHOUND.git
