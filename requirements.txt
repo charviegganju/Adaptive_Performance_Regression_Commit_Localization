@@ -2,3 +2,10 @@ numpy
 matplotlib
 scikit-learn
 sentence-transformers
+requests
+# PERFHOUND gateway (copied in perfhound/gateway)
+tree-sitter>=0.23
+tree-sitter-java>=0.23
+pyyaml>=6
+# tests
+pytest>=8

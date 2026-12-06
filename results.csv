@@ -1,41 +1,169 @@
-instance,delta,method,correct,executions
-HdrHistogram-1,0.02,"Linear scan, 10 runs",True,220
-HdrHistogram-1,0.02,"Bisection, 10 runs",True,60
-HdrHistogram-1,0.02,Bisection + SPRT,True,18
-HdrHistogram-1,0.02,Keyword ranker + SPRT,True,34
-HdrHistogram-1,0.02,Hybrid retrieval + SPRT (ours),True,13
-HdrHistogram-2,0.05,"Linear scan, 10 runs",True,130
-HdrHistogram-2,0.05,"Bisection, 10 runs",True,50
-HdrHistogram-2,0.05,Bisection + SPRT,True,15
-HdrHistogram-2,0.05,Keyword ranker + SPRT,True,25
-HdrHistogram-2,0.05,Hybrid retrieval + SPRT (ours),True,9
-HdrHistogram-3,0.1,"Linear scan, 10 runs",True,210
-HdrHistogram-3,0.1,"Bisection, 10 runs",True,60
-HdrHistogram-3,0.1,Bisection + SPRT,True,18
-HdrHistogram-3,0.1,Keyword ranker + SPRT,True,9
-HdrHistogram-3,0.1,Hybrid retrieval + SPRT (ours),True,9
-HdrHistogram-4,0.3,"Linear scan, 10 runs",True,60
-HdrHistogram-4,0.3,"Bisection, 10 runs",True,60
-HdrHistogram-4,0.3,Bisection + SPRT,True,18
-HdrHistogram-4,0.3,Keyword ranker + SPRT,True,12
-HdrHistogram-4,0.3,Hybrid retrieval + SPRT (ours),True,9
-prometheus-1,0.02,"Linear scan, 10 runs",True,120
-prometheus-1,0.02,"Bisection, 10 runs",True,50
-prometheus-1,0.02,Bisection + SPRT,True,21
-prometheus-1,0.02,Keyword ranker + SPRT,True,15
-prometheus-1,0.02,Hybrid retrieval + SPRT (ours),True,30
-prometheus-2,0.05,"Linear scan, 10 runs",True,140
-prometheus-2,0.05,"Bisection, 10 runs",True,50
-prometheus-2,0.05,Bisection + SPRT,True,15
-prometheus-2,0.05,Keyword ranker + SPRT,True,9
-prometheus-2,0.05,Hybrid retrieval + SPRT (ours),True,18
-prometheus-3,0.1,"Linear scan, 10 runs",True,120
-prometheus-3,0.1,"Bisection, 10 runs",True,50
-prometheus-3,0.1,Bisection + SPRT,True,15
-prometheus-3,0.1,Keyword ranker + SPRT,True,9
-prometheus-3,0.1,Hybrid retrieval + SPRT (ours),True,18
-prometheus-4,0.3,"Linear scan, 10 runs",True,200
-prometheus-4,0.3,"Bisection, 10 runs",True,50
-prometheus-4,0.3,Bisection + SPRT,True,15
-prometheus-4,0.3,Keyword ranker + SPRT,True,9
-prometheus-4,0.3,Hybrid retrieval + SPRT (ours),True,15
+instance,delta,window,method,correct,executions
+HdrHistogram-w100-1,0.01,100,"Linear scan, 10 runs",False,1020
+HdrHistogram-w100-1,0.01,100,Linear scan + SPRT,False,386
+HdrHistogram-w100-1,0.01,100,Random order + SPRT,True,26
+HdrHistogram-w100-1,0.01,100,Keyword ranker + SPRT,True,80
+HdrHistogram-w100-1,0.01,100,BM25 + SPRT,True,26
+HdrHistogram-w100-1,0.01,100,Hybrid retrieval + SPRT,True,34
+HdrHistogram-w100-1,0.01,100,Oracle order + SPRT (bound),True,26
+HdrHistogram-w100-2,0.02,100,"Linear scan, 10 runs",True,610
+HdrHistogram-w100-2,0.02,100,Linear scan + SPRT,False,448
+HdrHistogram-w100-2,0.02,100,Random order + SPRT,True,90
+HdrHistogram-w100-2,0.02,100,Keyword ranker + SPRT,True,55
+HdrHistogram-w100-2,0.02,100,BM25 + SPRT,True,27
+HdrHistogram-w100-2,0.02,100,Hybrid retrieval + SPRT,True,64
+HdrHistogram-w100-2,0.02,100,Oracle order + SPRT (bound),True,27
+HdrHistogram-w100-3,0.05,100,"Linear scan, 10 runs",True,400
+HdrHistogram-w100-3,0.05,100,Linear scan + SPRT,False,77
+HdrHistogram-w100-3,0.05,100,Random order + SPRT,True,27
+HdrHistogram-w100-3,0.05,100,Keyword ranker + SPRT,True,39
+HdrHistogram-w100-3,0.05,100,BM25 + SPRT,True,9
+HdrHistogram-w100-3,0.05,100,Hybrid retrieval + SPRT,True,27
+HdrHistogram-w100-3,0.05,100,Oracle order + SPRT (bound),True,9
+HdrHistogram-w100-4,0.1,100,"Linear scan, 10 runs",False,600
+HdrHistogram-w100-4,0.1,100,Linear scan + SPRT,True,249
+HdrHistogram-w100-4,0.1,100,Random order + SPRT,True,27
+HdrHistogram-w100-4,0.1,100,Keyword ranker + SPRT,True,24
+HdrHistogram-w100-4,0.1,100,BM25 + SPRT,True,9
+HdrHistogram-w100-4,0.1,100,Hybrid retrieval + SPRT,True,12
+HdrHistogram-w100-4,0.1,100,Oracle order + SPRT (bound),True,9
+HdrHistogram-w20-1,0.01,20,"Linear scan, 10 runs",False,220
+HdrHistogram-w20-1,0.01,20,Linear scan + SPRT,True,43
+HdrHistogram-w20-1,0.01,20,Random order + SPRT,True,82
+HdrHistogram-w20-1,0.01,20,Keyword ranker + SPRT,True,59
+HdrHistogram-w20-1,0.01,20,BM25 + SPRT,True,37
+HdrHistogram-w20-1,0.01,20,Hybrid retrieval + SPRT,True,37
+HdrHistogram-w20-1,0.01,20,Oracle order + SPRT (bound),True,37
+HdrHistogram-w20-2,0.02,20,"Linear scan, 10 runs",True,20
+HdrHistogram-w20-2,0.02,20,Linear scan + SPRT,True,6
+HdrHistogram-w20-2,0.02,20,Random order + SPRT,True,28
+HdrHistogram-w20-2,0.02,20,Keyword ranker + SPRT,True,6
+HdrHistogram-w20-2,0.02,20,BM25 + SPRT,True,6
+HdrHistogram-w20-2,0.02,20,Hybrid retrieval + SPRT,True,6
+HdrHistogram-w20-2,0.02,20,Oracle order + SPRT (bound),True,6
+HdrHistogram-w20-3,0.05,20,"Linear scan, 10 runs",True,210
+HdrHistogram-w20-3,0.05,20,Linear scan + SPRT,False,30
+HdrHistogram-w20-3,0.05,20,Random order + SPRT,False,20
+HdrHistogram-w20-3,0.05,20,Keyword ranker + SPRT,True,12
+HdrHistogram-w20-3,0.05,20,BM25 + SPRT,True,9
+HdrHistogram-w20-3,0.05,20,Hybrid retrieval + SPRT,True,9
+HdrHistogram-w20-3,0.05,20,Oracle order + SPRT (bound),True,9
+HdrHistogram-w20-4,0.1,20,"Linear scan, 10 runs",True,70
+HdrHistogram-w20-4,0.1,20,Linear scan + SPRT,True,21
+HdrHistogram-w20-4,0.1,20,Random order + SPRT,True,33
+HdrHistogram-w20-4,0.1,20,Keyword ranker + SPRT,True,12
+HdrHistogram-w20-4,0.1,20,BM25 + SPRT,True,9
+HdrHistogram-w20-4,0.1,20,Hybrid retrieval + SPRT,True,9
+HdrHistogram-w20-4,0.1,20,Oracle order + SPRT (bound),True,9
+HdrHistogram-w50-1,0.01,50,"Linear scan, 10 runs",False,520
+HdrHistogram-w50-1,0.01,50,Linear scan + SPRT,True,399
+HdrHistogram-w50-1,0.01,50,Random order + SPRT,True,86
+HdrHistogram-w50-1,0.01,50,Keyword ranker + SPRT,True,58
+HdrHistogram-w50-1,0.01,50,BM25 + SPRT,True,48
+HdrHistogram-w50-1,0.01,50,Hybrid retrieval + SPRT,True,53
+HdrHistogram-w50-1,0.01,50,Oracle order + SPRT (bound),True,48
+HdrHistogram-w50-2,0.02,50,"Linear scan, 10 runs",True,190
+HdrHistogram-w50-2,0.02,50,Linear scan + SPRT,True,182
+HdrHistogram-w50-2,0.02,50,Random order + SPRT,True,93
+HdrHistogram-w50-2,0.02,50,Keyword ranker + SPRT,True,36
+HdrHistogram-w50-2,0.02,50,BM25 + SPRT,True,11
+HdrHistogram-w50-2,0.02,50,Hybrid retrieval + SPRT,True,46
+HdrHistogram-w50-2,0.02,50,Oracle order + SPRT (bound),True,11
+HdrHistogram-w50-3,0.05,50,"Linear scan, 10 runs",True,270
+HdrHistogram-w50-3,0.05,50,Linear scan + SPRT,True,93
+HdrHistogram-w50-3,0.05,50,Random order + SPRT,True,24
+HdrHistogram-w50-3,0.05,50,Keyword ranker + SPRT,True,21
+HdrHistogram-w50-3,0.05,50,BM25 + SPRT,True,9
+HdrHistogram-w50-3,0.05,50,Hybrid retrieval + SPRT,True,18
+HdrHistogram-w50-3,0.05,50,Oracle order + SPRT (bound),True,9
+HdrHistogram-w50-4,0.1,50,"Linear scan, 10 runs",True,120
+HdrHistogram-w50-4,0.1,50,Linear scan + SPRT,True,36
+HdrHistogram-w50-4,0.1,50,Random order + SPRT,True,18
+HdrHistogram-w50-4,0.1,50,Keyword ranker + SPRT,True,21
+HdrHistogram-w50-4,0.1,50,BM25 + SPRT,True,9
+HdrHistogram-w50-4,0.1,50,Hybrid retrieval + SPRT,True,18
+HdrHistogram-w50-4,0.1,50,Oracle order + SPRT (bound),True,9
+prometheus-w100-1,0.01,100,"Linear scan, 10 runs",False,110
+prometheus-w100-1,0.01,100,Linear scan + SPRT,True,145
+prometheus-w100-1,0.01,100,Random order + SPRT,True,34
+prometheus-w100-1,0.01,100,Keyword ranker + SPRT,True,36
+prometheus-w100-1,0.01,100,BM25 + SPRT,True,11
+prometheus-w100-1,0.01,100,Hybrid retrieval + SPRT,True,11
+prometheus-w100-1,0.01,100,Oracle order + SPRT (bound),True,11
+prometheus-w100-2,0.02,100,"Linear scan, 10 runs",True,640
+prometheus-w100-2,0.02,100,Linear scan + SPRT,True,217
+prometheus-w100-2,0.02,100,Random order + SPRT,True,39
+prometheus-w100-2,0.02,100,Keyword ranker + SPRT,True,21
+prometheus-w100-2,0.02,100,BM25 + SPRT,True,9
+prometheus-w100-2,0.02,100,Hybrid retrieval + SPRT,True,9
+prometheus-w100-2,0.02,100,Oracle order + SPRT (bound),True,9
+prometheus-w100-3,0.05,100,"Linear scan, 10 runs",True,420
+prometheus-w100-3,0.05,100,Linear scan + SPRT,True,126
+prometheus-w100-3,0.05,100,Random order + SPRT,True,51
+prometheus-w100-3,0.05,100,Keyword ranker + SPRT,True,24
+prometheus-w100-3,0.05,100,BM25 + SPRT,True,9
+prometheus-w100-3,0.05,100,Hybrid retrieval + SPRT,True,9
+prometheus-w100-3,0.05,100,Oracle order + SPRT (bound),True,9
+prometheus-w100-4,0.1,100,"Linear scan, 10 runs",True,480
+prometheus-w100-4,0.1,100,Linear scan + SPRT,True,144
+prometheus-w100-4,0.1,100,Random order + SPRT,True,36
+prometheus-w100-4,0.1,100,Keyword ranker + SPRT,True,24
+prometheus-w100-4,0.1,100,BM25 + SPRT,True,15
+prometheus-w100-4,0.1,100,Hybrid retrieval + SPRT,True,15
+prometheus-w100-4,0.1,100,Oracle order + SPRT (bound),True,9
+prometheus-w20-1,0.01,20,"Linear scan, 10 runs",True,200
+prometheus-w20-1,0.01,20,Linear scan + SPRT,True,80
+prometheus-w20-1,0.01,20,Random order + SPRT,True,23
+prometheus-w20-1,0.01,20,Keyword ranker + SPRT,True,9
+prometheus-w20-1,0.01,20,BM25 + SPRT,True,12
+prometheus-w20-1,0.01,20,Hybrid retrieval + SPRT,True,12
+prometheus-w20-1,0.01,20,Oracle order + SPRT (bound),True,9
+prometheus-w20-2,0.02,20,"Linear scan, 10 runs",True,220
+prometheus-w20-2,0.02,20,Linear scan + SPRT,True,76
+prometheus-w20-2,0.02,20,Random order + SPRT,True,6
+prometheus-w20-2,0.02,20,Keyword ranker + SPRT,True,15
+prometheus-w20-2,0.02,20,BM25 + SPRT,True,9
+prometheus-w20-2,0.02,20,Hybrid retrieval + SPRT,True,9
+prometheus-w20-2,0.02,20,Oracle order + SPRT (bound),True,9
+prometheus-w20-3,0.05,20,"Linear scan, 10 runs",True,180
+prometheus-w20-3,0.05,20,Linear scan + SPRT,True,54
+prometheus-w20-3,0.05,20,Random order + SPRT,True,24
+prometheus-w20-3,0.05,20,Keyword ranker + SPRT,True,9
+prometheus-w20-3,0.05,20,BM25 + SPRT,True,12
+prometheus-w20-3,0.05,20,Hybrid retrieval + SPRT,True,12
+prometheus-w20-3,0.05,20,Oracle order + SPRT (bound),True,9
+prometheus-w20-4,0.1,20,"Linear scan, 10 runs",True,220
+prometheus-w20-4,0.1,20,Linear scan + SPRT,True,66
+prometheus-w20-4,0.1,20,Random order + SPRT,True,12
+prometheus-w20-4,0.1,20,Keyword ranker + SPRT,True,9
+prometheus-w20-4,0.1,20,BM25 + SPRT,True,9
+prometheus-w20-4,0.1,20,Hybrid retrieval + SPRT,True,9
+prometheus-w20-4,0.1,20,Oracle order + SPRT (bound),True,9
+prometheus-w50-1,0.01,50,"Linear scan, 10 runs",True,170
+prometheus-w50-1,0.01,50,Linear scan + SPRT,True,51
+prometheus-w50-1,0.01,50,Random order + SPRT,False,9
+prometheus-w50-1,0.01,50,Keyword ranker + SPRT,True,15
+prometheus-w50-1,0.01,50,BM25 + SPRT,True,21
+prometheus-w50-1,0.01,50,Hybrid retrieval + SPRT,True,9
+prometheus-w50-1,0.01,50,Oracle order + SPRT (bound),True,9
+prometheus-w50-2,0.02,50,"Linear scan, 10 runs",True,480
+prometheus-w50-2,0.02,50,Linear scan + SPRT,False,88
+prometheus-w50-2,0.02,50,Random order + SPRT,True,21
+prometheus-w50-2,0.02,50,Keyword ranker + SPRT,True,15
+prometheus-w50-2,0.02,50,BM25 + SPRT,True,9
+prometheus-w50-2,0.02,50,Hybrid retrieval + SPRT,True,9
+prometheus-w50-2,0.02,50,Oracle order + SPRT (bound),True,9
+prometheus-w50-3,0.05,50,"Linear scan, 10 runs",True,130
+prometheus-w50-3,0.05,50,Linear scan + SPRT,True,39
+prometheus-w50-3,0.05,50,Random order + SPRT,True,30
+prometheus-w50-3,0.05,50,Keyword ranker + SPRT,True,21
+prometheus-w50-3,0.05,50,BM25 + SPRT,True,9
+prometheus-w50-3,0.05,50,Hybrid retrieval + SPRT,True,9
+prometheus-w50-3,0.05,50,Oracle order + SPRT (bound),True,9
+prometheus-w50-4,0.1,50,"Linear scan, 10 runs",True,450
+prometheus-w50-4,0.1,50,Linear scan + SPRT,True,135
+prometheus-w50-4,0.1,50,Random order + SPRT,True,27
+prometheus-w50-4,0.1,50,Keyword ranker + SPRT,True,15
+prometheus-w50-4,0.1,50,BM25 + SPRT,True,9
+prometheus-w50-4,0.1,50,Hybrid retrieval + SPRT,True,12
+prometheus-w50-4,0.1,50,Oracle order + SPRT (bound),True,9

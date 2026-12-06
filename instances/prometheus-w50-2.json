@@ -1,0 +1,1246 @@
+{
+  "instance_id": "prometheus-w50-2",
+  "good_id": "a9aed4b8cba353ca3224cd8199d67af9a176f3d1",
+  "bad_id": "baf7a33972f136140172ff8db71b449fed4cc1ad",
+  "culprit_id": "f0c6e707432e3fecf1385720b00ceb640a93ccc8",
+  "culprit_range": [
+    "f0c6e707432e3fecf1385720b00ceb640a93ccc8",
+    "ac5136b864d5d90a7ce5e1da0c235da2dcfc18e2",
+    "fe42313813b96dc92cf61f94fcfb79a8157b88a4",
+    "b3b9790d1fe5520c6eebc3a805e9774f4963331a",
+    "baf7a33972f136140172ff8db71b449fed4cc1ad"
+  ],
+  "commits": [
+    {
+      "id": "937a9bfda1089e800ce9d365a2a84100e20dd3be",
+      "parent_id": "a9aed4b8cba353ca3224cd8199d67af9a176f3d1",
+      "author": "Calu",
+      "timestamp": "2018-08-21T13:14:29+00:00",
+      "message": "Fix HTTP header content-length when using compression (#413)\n\nSigned-off-by: Calu <lucas.boisserie@gmail.com>",
+      "files": [
+        "simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java"
+      ],
+      "diff": "diff --git a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\nindex 61e5cd52..3b6a1831 100644\n--- a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n+++ b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n@@ -65,8 +65,6 @@ public class HTTPServer {\n \n             t.getResponseHeaders().set(\"Content-Type\",\n                     TextFormat.CONTENT_TYPE_004);\n-            t.getResponseHeaders().set(\"Content-Length\",\n-                    String.valueOf(response.size()));\n             if (shouldUseCompression(t)) {\n                 t.getResponseHeaders().set(\"Content-Encoding\", \"gzip\");\n                 t.sendResponseHeaders(HttpURLConnection.HTTP_OK, 0);\n@@ -74,6 +72,8 @@ public class HTTPServer {\n                 response.writeTo(os);\n                 os.finish();\n             } else {\n+                t.getResponseHeaders().set(\"Content-Length\",\n+                        String.valueOf(response.size()));\n                 t.sendResponseHeaders(HttpURLConnection.HTTP_OK, response.size());\n                 response.writeTo(t.getResponseBody());\n             }\n",
+      "changed_functions": [
+        "io.prometheus.client.exporter.HTTPServer$HTTPMetricHandler.handle(HttpExchange)"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "1062bad95e772a4299ce1750205d78f2bdb4b1fc",
+      "parent_id": "937a9bfda1089e800ce9d365a2a84100e20dd3be",
+      "author": "kovalevm",
+      "timestamp": "2018-08-22T15:41:12+03:00",
+      "message": "Add port public getter in HTTPServer (#414)\n\nSigned-off-by: Mikhail Kovalev <mikhail.kovalev@orbitsoft.com>",
+      "files": [
+        "simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java"
+      ],
+      "diff": "diff --git a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\nindex 3b6a1831..35e1a80b 100644\n--- a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n+++ b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n@@ -220,5 +220,12 @@ public class HTTPServer {\n         server.stop(0);\n         executorService.shutdown(); // Free any (parked/idle) threads in pool\n     }\n+\n+    /**\n+     * Gets the port number.\n+     */\n+    public int getPort() {\n+        return server.getAddress().getPort();\n+    }\n }\n \n",
+      "changed_functions": [],
+      "added_functions": [
+        "io.prometheus.client.exporter.HTTPServer.getPort()"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "a3547124bcd8879094774ecadeb9078374c3b343",
+      "parent_id": "1062bad95e772a4299ce1750205d78f2bdb4b1fc",
+      "author": "Rapha\u00ebl P. Barazzutti",
+      "timestamp": "2018-08-29T15:00:54+02:00",
+      "message": "Javadoc fix in simpleclient_servlet (#417)\n\n\r\nSigned-off-by: Raphael P. Barazzutti <raphael@barazzutti.net>\r",
+      "files": [
+        "simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java",
+        "simpleclient_servlet/src/main/java/io/prometheus/client/filter/MetricsFilter.java"
+      ],
+      "diff": "diff --git a/simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java b/simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java\nindex 515214e8..db579e42 100644\n--- a/simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java\n+++ b/simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java\n@@ -14,6 +14,10 @@ import java.util.Collections;\n import java.util.HashSet;\n import java.util.Set;\n \n+/**\n+ * The MetricsServlet class exists to provide a simple way of exposing the metrics values.\n+ *\n+ */\n public class MetricsServlet extends HttpServlet {\n \n   private CollectorRegistry registry;\n@@ -27,6 +31,7 @@ public class MetricsServlet extends HttpServlet {\n \n   /**\n    * Construct a MetricsServlet for the given registry.\n+   * @param registry collector registry\n    */\n   public MetricsServlet(CollectorRegistry registry) {\n     this.registry = registry;\ndiff --git a/simpleclient_servlet/src/main/java/io/prometheus/client/filter/MetricsFilter.java b/simpleclient_servlet/src/main/java/io/prometheus/client/filter/MetricsFilter.java\nindex 026a8f73..742dcf5a 100644\n--- a/simpleclient_servlet/src/main/java/io/prometheus/client/filter/MetricsFilter.java\n+++ b/simpleclient_servlet/src/main/java/io/prometheus/client/filter/MetricsFilter.java\n@@ -15,21 +15,21 @@ import java.io.IOException;\n  * The MetricsFilter class exists to provide a high-level filter that enables tunable collection of metrics for Servlet\n  * performance.\n  *\n- * The Histogram name itself is required, and configured with a {@code metric-name} init parameter.\n+ * <p>The Histogram name itself is required, and configured with a {@code metric-name} init parameter.\n  *\n- * The help parameter, configured with the {@code help} init parameter, is not required but strongly recommended.\n+ * <p>The help parameter, configured with the {@code help} init parameter, is not required but strongly recommended.\n  *\n- * By defa",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "9537b443d7ffc48cc9bc5be173f0d49c27f96f6e",
+      "parent_id": "a3547124bcd8879094774ecadeb9078374c3b343",
+      "author": "Napster",
+      "timestamp": "2018-09-04T10:56:33+02:00",
+      "message": "Fix thread state metrics not being exposed (#419)\n\n* Fix Thread State metrics not being exposed\r\n* Expand ThreadExportsTest to include thread state metrics\r\n\r\nSigned-off-by: Dennis Neufeld <napster@npstr.space>\r",
+      "files": [
+        "simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/ThreadExports.java",
+        "simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/ThreadExportsTest.java"
+      ],
+      "diff": "diff --git a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/ThreadExports.java b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/ThreadExports.java\nindex 2128310b..55c90a65 100644\n--- a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/ThreadExports.java\n+++ b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/ThreadExports.java\n@@ -90,6 +90,7 @@ public class ThreadExports extends Collector {\n         entry.getValue()\n       );\n     }\n+    sampleFamilies.add(threadStateFamily);\n   }\n \n   private Map<Thread.State, Integer> getThreadStateCountMap() {\ndiff --git a/simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/ThreadExportsTest.java b/simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/ThreadExportsTest.java\nindex 47397c12..9bd6c7f4 100644\n--- a/simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/ThreadExportsTest.java\n+++ b/simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/ThreadExportsTest.java\n@@ -7,6 +7,7 @@ import org.mockito.Mockito;\n \n import java.lang.management.ThreadInfo;\n import java.lang.management.ThreadMXBean;\n+import java.util.Arrays;\n \n import static org.junit.Assert.assertEquals;\n import static org.mockito.Mockito.when;\n@@ -16,8 +17,16 @@ public class ThreadExportsTest {\n   private ThreadMXBean mockThreadsBean = Mockito.mock(ThreadMXBean.class);\n   private CollectorRegistry registry = new CollectorRegistry();\n   private ThreadExports collectorUnderTest;\n+  private ThreadInfo mockThreadInfoBlocked = Mockito.mock(ThreadInfo.class);\n+  private ThreadInfo mockThreadInfoRunnable1 = Mockito.mock(ThreadInfo.class);\n+  private ThreadInfo mockThreadInfoRunnable2 = Mockito.mock(ThreadInfo.class);\n \n   private static final String[] EMPTY_LABEL = new String[0];\n+  private static final String[] STATE_LABEL = {\"state\"};\n+  private static final String[] STATE_BLOCKED_LABEL = {Thread.State.BLOCKED.toString()};\n+  private static final String[] STATE_RUNNAB",
+      "changed_functions": [
+        "io.prometheus.client.hotspot.ThreadExports.addThreadMetrics(List)",
+        "io.prometheus.client.hotspot.ThreadExportsTest",
+        "io.prometheus.client.hotspot.ThreadExportsTest.<imports>",
+        "io.prometheus.client.hotspot.ThreadExportsTest.setUp()",
+        "io.prometheus.client.hotspot.ThreadExportsTest.testThreadPools()"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "1950cff385518eae45651df47547f80547d72c1a",
+      "parent_id": "9537b443d7ffc48cc9bc5be173f0d49c27f96f6e",
+      "author": "ibalashov",
+      "timestamp": "2018-09-11T18:30:02+03:00",
+      "message": "Put response body in pushgateway exception (#83) (#423)\n\nSigned-off-by: Ivan Balashov <ibalashov@gmail.com>",
+      "files": [
+        "simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java"
+      ],
+      "diff": "diff --git a/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java b/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\nindex aa38e128..25894f68 100644\n--- a/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\n+++ b/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\n@@ -1,7 +1,9 @@\n package io.prometheus.client.exporter;\n \n import java.io.BufferedWriter;\n+import java.io.ByteArrayOutputStream;\n import java.io.IOException;\n+import java.io.InputStream;\n import java.io.OutputStreamWriter;\n import java.net.HttpURLConnection;\n import java.net.InetAddress;\n@@ -301,7 +303,15 @@ public class PushGateway {\n \n       int response = connection.getResponseCode();\n       if (response != HttpURLConnection.HTTP_ACCEPTED) {\n-        throw new IOException(\"Response code from \" + url + \" was \" + response);\n+        String errorMessage;\n+        InputStream errorStream = connection.getErrorStream();\n+        if(response >= 400 && errorStream != null) {\n+          String errBody = readFromStream(errorStream);\n+          errorMessage = \"Response code from \" + url + \" was \" + response + \", response body: \" + errBody;\n+        } else {\n+          errorMessage = \"Response code from \" + url + \" was \" + response;\n+        }\n+        throw new IOException(errorMessage);\n       }\n     } finally {\n       connection.disconnect();\n@@ -320,4 +330,13 @@ public class PushGateway {\n     return groupingKey;\n   }\n \n+  private static String readFromStream(InputStream is) throws IOException {\n+    ByteArrayOutputStream result = new ByteArrayOutputStream();\n+    byte[] buffer = new byte[1024];\n+    int length;\n+    while ((length = is.read(buffer)) != -1) {\n+      result.write(buffer, 0, length);\n+    }\n+    return result.toString(\"UTF-8\");\n+  }\n }\n",
+      "changed_functions": [
+        "io.prometheus.client.exporter.PushGateway.<imports>",
+        "io.prometheus.client.exporter.PushGateway.doRequest(CollectorRegistry,String,Map,String)"
+      ],
+      "added_functions": [
+        "io.prometheus.client.exporter.PushGateway.readFromStream(InputStream)"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "af39ca948ca446757f14d8da618a72d18a46ef3d",
+      "parent_id": "1950cff385518eae45651df47547f80547d72c1a",
+      "author": "visionsky1986",
+      "timestamp": "2018-09-21T18:36:32+08:00",
+      "message": "GZIPOutputStream won't close, may cause native memory leak (#426)\n\nSigned-off-by: vision <vision.zhou@gmail.com>",
+      "files": [
+        "simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java"
+      ],
+      "diff": "diff --git a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\nindex 35e1a80b..60022f0d 100644\n--- a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n+++ b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n@@ -70,7 +70,7 @@ public class HTTPServer {\n                 t.sendResponseHeaders(HttpURLConnection.HTTP_OK, 0);\n                 final GZIPOutputStream os = new GZIPOutputStream(t.getResponseBody());\n                 response.writeTo(os);\n-                os.finish();\n+                os.close();\n             } else {\n                 t.getResponseHeaders().set(\"Content-Length\",\n                         String.valueOf(response.size()));\n",
+      "changed_functions": [
+        "io.prometheus.client.exporter.HTTPServer$HTTPMetricHandler.handle(HttpExchange)"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "409c82508a66a62038fd65f44cf39295a0fd8534",
+      "parent_id": "af39ca948ca446757f14d8da618a72d18a46ef3d",
+      "author": "Jue Chen",
+      "timestamp": "2018-10-26T16:51:08+08:00",
+      "message": "Update Gauge.java (#432)\n\nComment is Wrong\r\n\r\nSigned-off-by: Jue Chen <3330584+jchprj@users.noreply.github.com>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/Gauge.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/Gauge.java b/simpleclient/src/main/java/io/prometheus/client/Gauge.java\nindex d868f8be..a2ec4bc0 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/Gauge.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/Gauge.java\n@@ -254,7 +254,7 @@ public class Gauge extends SimpleCollector<Gauge.Child> implements Collector.Des\n     noLabelsChild.inc(amt);\n   }\n   /**\n-   * Increment the gauge with no labels by 1.\n+   * Decrement the gauge with no labels by 1.\n    */\n   public void dec() {\n     dec(1);\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "df64303fb00472384a98dacdeba6d838b52ba6a3",
+      "parent_id": "409c82508a66a62038fd65f44cf39295a0fd8534",
+      "author": "Robin Karlsson",
+      "timestamp": "2018-11-02T17:22:59+01:00",
+      "message": "Add MemoryAllocationExports (#434)\n\n* Add MemoryAllocationExports\r\n\r\nCounters for total bytes allocated to each memory pool.\r\nCan be used to show allocation rate and promotion rate.\r\n\r\n\r\nSigned-off-by: Robin Karlsson <snago86@gmail.com>\r",
+      "files": [
+        "simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java",
+        "simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java",
+        "simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/MemoryAllocationExportsTest.java"
+      ],
+      "diff": "diff --git a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java\nindex f97fe015..a3a36732 100644\n--- a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java\n+++ b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java\n@@ -22,6 +22,7 @@ public class DefaultExports {\n     if (!initialized) {\n       new StandardExports().register();\n       new MemoryPoolsExports().register();\n+      new MemoryAllocationExports().register();\n       new BufferPoolsExports().register();\n       new GarbageCollectorExports().register();\n       new ThreadExports().register();\ndiff --git a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java\nnew file mode 100644\nindex 00000000..afad2590\n--- /dev/null\n+++ b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java\n@@ -0,0 +1,100 @@\n+package io.prometheus.client.hotspot;\n+\n+import com.sun.management.GarbageCollectionNotificationInfo;\n+import com.sun.management.GcInfo;\n+import io.prometheus.client.Collector;\n+import io.prometheus.client.Counter;\n+\n+import javax.management.Notification;\n+import javax.management.NotificationEmitter;\n+import javax.management.NotificationListener;\n+import javax.management.openmbean.CompositeData;\n+import java.lang.management.GarbageCollectorMXBean;\n+import java.lang.management.ManagementFactory;\n+import java.lang.management.MemoryUsage;\n+import java.util.HashMap;\n+import java.util.List;\n+import java.util.Map;\n+\n+public class MemoryAllocationExports extends Collector {\n+  private final Counter allocatedCounter = Counter.build()\n+          .name(\"jvm_memory_pool_allocated_bytes_total\")\n+          .help(\"Total bytes allocated in a given JVM memory pool. Only updated after GC, no",
+      "changed_functions": [
+        "io.prometheus.client.hotspot.DefaultExports.initialize()"
+      ],
+      "added_functions": [
+        "io.prometheus.client.hotspot.MemoryAllocationExports$AllocationCountingNotificationListener.<init>(Counter)",
+        "io.prometheus.client.hotspot.MemoryAllocationExports$AllocationCountingNotificationListener.getAndSet(Map,String,long)",
+        "io.prometheus.client.hotspot.MemoryAllocationExports$AllocationCountingNotificationListener.handleMemoryPool(String,long,long)",
+        "io.prometheus.client.hotspot.MemoryAllocationExports$AllocationCountingNotificationListener.handleNotification(Notification,Object)",
+        "io.prometheus.client.hotspot.MemoryAllocationExports.<init>()",
+        "io.prometheus.client.hotspot.MemoryAllocationExports.collect()",
+        "io.prometheus.client.hotspot.MemoryAllocationExportsTest.testListenerLogic()"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "d720fea58a1dfe4405b0c6bda8826749b8594e2c",
+      "parent_id": "df64303fb00472384a98dacdeba6d838b52ba6a3",
+      "author": "Alessandro Ciccimarra",
+      "timestamp": "2018-11-15T13:13:51+00:00",
+      "message": "Mapping Dropwizard metric to Prometheus labelled metric (#435)\n\n* Add ability to translate specific Dropwizard dot separated metrics to Prometheus metrics with custom name and labels\r\n\r\nSigned-off-by: Alessandro Ciccimarra <alessandro.ciccimarra@gmail.com>\r",
+      "files": [
+        "README.md",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/DropwizardExports.java",
+        "simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilder.java",
+        "simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/DefaultSampleBuilder.java",
+        "simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/GraphiteNamePattern.java",
+        "simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfig.java",
+        "simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/SampleBuilder.java",
+        "simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/DropwizardExportsTest.java",
+        "simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilderTest.java",
+        "simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/DefaultSampleBuilderTest.java",
+        "simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/GraphiteNamePatternTest.java",
+        "simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfigTest.java"
+      ],
+      "diff": "diff --git a/README.md b/README.md\nindex e5de27e8..273df2cc 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,6 +1,6 @@\n # Prometheus JVM Client\n It supports Java, Clojure, Scala, JRuby, and anything else that runs on the JVM.\n- \n+\n [![Build Status](https://travis-ci.org/prometheus/client_java.png?branch=master)](https://travis-ci.org/prometheus/client_java)\n \n Table of Contents\n@@ -85,7 +85,7 @@ import io.prometheus.client.Counter;\n class YourClass {\n   static final Counter requests = Counter.build()\n      .name(\"requests_total\").help(\"Total requests.\").register();\n-  \n+\n   void processRequest() {\n     requests.inc();\n     // Your code here.\n@@ -101,7 +101,7 @@ Gauges can go up and down.\n class YourClass {\n   static final Gauge inprogressRequests = Gauge.build()\n      .name(\"inprogress_requests\").help(\"Inprogress requests.\").register();\n-  \n+\n   void processRequest() {\n     inprogressRequests.inc();\n     // Your code here.\n@@ -116,9 +116,9 @@ There are utilities for common use cases:\n gauge.setToCurrentTime(); // Set to current unixtime.\n ```\n \n-As an advanced use case, a `Gauge` can also take its value from a callback by using the \n-[setChild()](https://prometheus.io/client_java/io/prometheus/client/SimpleCollector.html#setChild-Child-java.lang.String...-) \n-method. Keep in mind that the default `inc()`, `dec()` and `set()` methods on Gauge take care of thread safety, so \n+As an advanced use case, a `Gauge` can also take its value from a callback by using the\n+[setChild()](https://prometheus.io/client_java/io/prometheus/client/SimpleCollector.html#setChild-Child-java.lang.String...-)\n+method. Keep in mind that the default `inc()`, `dec()` and `set()` methods on Gauge take care of thread safety, so\n when using this approach ensure the value you are reporting accounts for concurrency.\n \n \n@@ -132,7 +132,7 @@ class YourClass {\n      .name(\"requests_size_bytes\").help(\"Request size in bytes.\").register();\n   static final Summary requestLatency = Summary.build()\n      .name(",
+      "changed_functions": [
+        "io.prometheus.client.dropwizard.DropwizardExports",
+        "io.prometheus.client.dropwizard.DropwizardExports.<imports>",
+        "io.prometheus.client.dropwizard.DropwizardExports.<init>(MetricRegistry)",
+        "io.prometheus.client.dropwizard.DropwizardExports.collect()",
+        "io.prometheus.client.dropwizard.DropwizardExports.fromCounter(String,Counter)",
+        "io.prometheus.client.dropwizard.DropwizardExports.fromGauge(String,Gauge)",
+        "io.prometheus.client.dropwizard.DropwizardExports.fromHistogram(String,Histogram)",
+        "io.prometheus.client.dropwizard.DropwizardExports.fromMeter(String,Meter)",
+        "io.prometheus.client.dropwizard.DropwizardExports.fromSnapshotAndCount(String,Snapshot,long,double,String)",
+        "io.prometheus.client.dropwizard.DropwizardExports.fromTimer(String,Timer)",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.<imports>",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.setUp()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testCounter()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testGauge()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testGaugeReturningNullValue()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testHistogram()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testInvalidGaugeType()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testMeter()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testThatMetricHelpUsesOriginalDropwizardName()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testTimer()"
+      ],
+      "added_functions": [
+        "io.prometheus.client.dropwizard.DropwizardExports.<init>(MetricRegistry,SampleBuilder)",
+        "io.prometheus.client.dropwizard.DropwizardExports.addToMap(Map,MetricFamilySamples)",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testThatMetricsMappedToSameNameAreGroupedInSameFamily()",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilder$CompiledMapperConfig.<init>(MapperConfig)",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilder$NameAndLabels.<init>(String,List,List)",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilder.<init>(List)",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilder.createSample(String,String,List,List,double)",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilder.formatTemplate(String,Map)",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilder.getNameAndLabels(MapperConfig,Map)",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_AdditionalLabels_THEN_ShouldReturnCorrectSample()",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_EmptyConfig_THEN_ShouldReturnDefaultSample()",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_MetricNameSuffixRequested_THEN_ShouldReturnCorrectSample()",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_MoreMatchesReverseOrder_THEN_ShouldReturnFirstOne()",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_MoreMatches_THEN_ShouldReturnFirstOne()",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_MoreToFormatInLabelsAndName_THEN_ShouldReturnCorrectSample()",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_NoMatches_THEN_ShouldReturnDefaultSample()",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_OneMatch_THEN_ShouldReturnConverted()",
+        "io.prometheus.client.dropwizard.samplebuilder.DefaultSampleBuilder.createSample(String,String,List,List,double)",
+        "io.prometheus.client.dropwizard.samplebuilder.DefaultSampleBuilderTest.test_WHEN_NoSuffixAndExtraLabels_THEN_ShouldReturnCorrectSample()",
+        "io.prometheus.client.dropwizard.samplebuilder.DefaultSampleBuilderTest.test_WHEN_SuffixAndExtraLabels_THEN_ShouldReturnCorrectSample()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePattern.<init>(String)",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePattern.extractParameters(String)",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePattern.getPatternString()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePattern.initializePattern(String)",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePattern.matches(String)",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePatternTest.createNew_WHEN_InvalidPattern_THEN_ShouldThrowException()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePatternTest.createNew_WHEN_ValidPattern_THEN_ShouldCreateThePatternSuccessfully()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePatternTest.createNew_WHEN_ValidPattern_THEN_ShouldInitInternalPatternSuccessfully()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePatternTest.extractParameters()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePatternTest.extractParameters_WHEN_emptyStringInDottedMetricsName_THEN_ShouldReturnEmptyString()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePatternTest.extractParameters_WHEN_moreDots_THEN_ShouldReturnNoMatches()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePatternTest.match_WHEN_MatchingMetricNameProvided_THEN_ShouldMatch()",
+        "io.prometheus.client.dropwizard.samplebuilder.GraphiteNamePatternTest.match_WHEN_NotMatchingMetricNameProvided_THEN_ShouldNotMatch()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.<init>()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.<init>(String)",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.<init>(String,String,Map)",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.equals(Object)",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.getLabels()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.getMatch()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.getName()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.hashCode()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.setLabels(Map)",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.setMatch(String)",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.setName(String)",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.validateLabels(Map)",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.validateMatch(String)",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfigTest.setLabels_WHEN_ExpressionDoesnNotMatchPattern_ThrowException()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfigTest.setLabels_WHEN_ExpressionMatchesPattern_AllGood()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfigTest.setMatch_WHEN_ExpressionDoesnNotMatchPattern_ThrowException()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfigTest.setMatch_WHEN_ExpressionMatchesPattern_AllGood()",
+        "io.prometheus.client.dropwizard.samplebuilder.SampleBuilder.createSample(String,String,List,List,double)"
+      ],
+      "deleted_functions": [
+        "io.prometheus.client.dropwizard.DropwizardExports.sanitizeMetricName(String)",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testSanitizeMetricName()",
+        "io.prometheus.client.dropwizard.DropwizardExportsTest.testSanitizeMetricNameStartingWithDigit()"
+      ],
+      "pr": null
+    },
+    {
+      "id": "2d6a6e829398b6be0dc7e653e17e9e4e3e6c609f",
+      "parent_id": "d720fea58a1dfe4405b0c6bda8826749b8594e2c",
+      "author": "Draczech",
+      "timestamp": "2018-11-27T16:19:54+01:00",
+      "message": "Formatter fixed and unified for Quantile and Item classes (#442)\n\nSigned-off-by: Milan Nikl <milan.nikl@firma.seznam.cz>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java b/simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java\nindex 763e8a00..875d3918 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java\n@@ -267,7 +267,7 @@ class CKMSQuantiles {\n \n         @Override\n         public String toString() {\n-            return String.format(\"%d, %d, %d\", value, g, delta);\n+            return String.format(\"I{val=%.3f, g=%d, del=%d}\", value, g, delta);\n         }\n     }\n \n@@ -286,7 +286,7 @@ class CKMSQuantiles {\n \n         @Override\n         public String toString() {\n-            return String.format(\"Q{q=%.3f, eps=%.3f})\", quantile, error);\n+            return String.format(\"Q{q=%.3f, eps=%.3f}\", quantile, error);\n         }\n     }\n \n",
+      "changed_functions": [
+        "io.prometheus.client.CKMSQuantiles$Item.toString()",
+        "io.prometheus.client.CKMSQuantiles$Quantile.toString()"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "485b3dec666d28c45813fe776ea30dbdd0f9cd07",
+      "parent_id": "2d6a6e829398b6be0dc7e653e17e9e4e3e6c609f",
+      "author": "Brian Brazil",
+      "timestamp": "2018-12-05T15:03:48+00:00",
+      "message": "[maven-release-plugin] prepare release parent-0.6.0",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex d2dd5870..3c19afbe 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.5.1-SNAPSHOT</version>\n+        <version>0.6.0</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -44,7 +44,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.5.1-SNAPSHOT</version>\n+            <version>0.6.0</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex 501086af..e3dac1c0 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.5.1-SNAPSHOT</version>\n+    <version>0.6.0</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>HEAD</tag>\n+        <tag>parent-0.6.0</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex 402fb45e..c900a4ee 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.5.1-SNAPSHOT</version>\n+        <version>0.6.0</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex 454e1c14..f3f6ee21 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "ef0089a56013643f9e7061c82a2468bf3d52b6f2",
+      "parent_id": "485b3dec666d28c45813fe776ea30dbdd0f9cd07",
+      "author": "Brian Brazil",
+      "timestamp": "2018-12-05T15:03:56+00:00",
+      "message": "[maven-release-plugin] prepare for next development iteration",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex 3c19afbe..5a8b768a 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.6.0</version>\n+        <version>0.6.1-SNAPSHOT</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -44,7 +44,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.6.0</version>\n+            <version>0.6.1-SNAPSHOT</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex e3dac1c0..29822221 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.6.0</version>\n+    <version>0.6.1-SNAPSHOT</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>parent-0.6.0</tag>\n+        <tag>HEAD</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex c900a4ee..e102bb98 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.6.0</version>\n+        <version>0.6.1-SNAPSHOT</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex f3f6ee21..f882b57b 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "340251a09b45524547a6a004623d5bfa5993e0a4",
+      "parent_id": "ef0089a56013643f9e7061c82a2468bf3d52b6f2",
+      "author": "Brian Brazil",
+      "timestamp": "2018-12-05T15:43:09+00:00",
+      "message": "Update for 0.6.0\n\nSigned-off-by: Brian Brazil <brian.brazil@robustperception.io>",
+      "files": [
+        "README.md"
+      ],
+      "diff": "diff --git a/README.md b/README.md\nindex 273df2cc..816adadb 100644\n--- a/README.md\n+++ b/README.md\n@@ -40,25 +40,25 @@ version can be found on in the maven repository for\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient</artifactId>\n-  <version>0.5.0</version>\n+  <version>0.6.0</version>\n </dependency>\n <!-- Hotspot JVM metrics-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_hotspot</artifactId>\n-  <version>0.5.0</version>\n+  <version>0.6.0</version>\n </dependency>\n <!-- Exposition HTTPServer-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_httpserver</artifactId>\n-  <version>0.5.0</version>\n+  <version>0.6.0</version>\n </dependency>\n <!-- Pushgateway exposition-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_pushgateway</artifactId>\n-  <version>0.5.0</version>\n+  <version>0.6.0</version>\n </dependency>\n ```\n \n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "e1913a0078534bea9cfecb5e29bfa93043a4ba51",
+      "parent_id": "340251a09b45524547a6a004623d5bfa5993e0a4",
+      "author": "Tom Wieczorek",
+      "timestamp": "2018-12-17T18:02:08+01:00",
+      "message": "Dropwizard: Pass on labels when no custom mapping matched (#447)\n\nSigned-off-by: Tom Wieczorek <t.wieczorek@yieldlab.de>",
+      "files": [
+        "simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilder.java",
+        "simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilderTest.java"
+      ],
+      "diff": "diff --git a/simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilder.java b/simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilder.java\nindex 83160892..30435b7c 100644\n--- a/simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilder.java\n+++ b/simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilder.java\n@@ -58,8 +58,8 @@ public class CustomMappingSampleBuilder implements SampleBuilder {\n \n         return defaultMetricSampleBuilder.createSample(\n                 dropwizardName, nameSuffix,\n-                Collections.<String>emptyList(),\n-                Collections.<String>emptyList(),\n+                additionalLabelNames,\n+                additionalLabelValues,\n                 value\n         );\n     }\ndiff --git a/simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilderTest.java b/simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilderTest.java\nindex 21f9fa1f..b906fbbf 100644\n--- a/simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilderTest.java\n+++ b/simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/CustomMappingSampleBuilderTest.java\n@@ -13,7 +13,7 @@ import static org.junit.Assert.assertEquals;\n \n public class CustomMappingSampleBuilderTest {\n     @Test(expected = IllegalArgumentException.class)\n-    public void test_WHEN_EmptyConfig_THEN_ShouldReturnDefaultSample() {\n+    public void test_WHEN_EmptyConfig_THEN_Fail() {\n         final CustomMappingSampleBuilder converter = new CustomMappingSampleBuilder(Collections.<MapperConfig>emptyList());\n     }\n \n@@ -26,9 +26,9 @@ public class CustomMappingSampleBuilderTest {\n         );\n         final CustomMapp",
+      "changed_functions": [
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilder.createSample(String,String,List,List,double)",
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_NoMatches_THEN_ShouldReturnDefaultSample()"
+      ],
+      "added_functions": [
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_EmptyConfig_THEN_Fail()"
+      ],
+      "deleted_functions": [
+        "io.prometheus.client.dropwizard.samplebuilder.CustomMappingSampleBuilderTest.test_WHEN_EmptyConfig_THEN_ShouldReturnDefaultSample()"
+      ],
+      "pr": null
+    },
+    {
+      "id": "b4cfd145722e9f2d1843ba7e2dfc737369ca4e6a",
+      "parent_id": "e1913a0078534bea9cfecb5e29bfa93043a4ba51",
+      "author": "Tom Wieczorek",
+      "timestamp": "2018-12-18T11:42:06+01:00",
+      "message": "Add toString() to MapperConfig (#448)\n\nSigned-off-by: Tom Wieczorek <t.wieczorek@yieldlab.de>",
+      "files": [
+        "simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfig.java",
+        "simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfigTest.java"
+      ],
+      "diff": "diff --git a/simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfig.java b/simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfig.java\nindex 85ed01ab..88722663 100644\n--- a/simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfig.java\n+++ b/simpleclient_dropwizard/src/main/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfig.java\n@@ -86,6 +86,11 @@ public class MapperConfig {\n         this.labels = labels;\n     }\n \n+    @Override\n+    public String toString() {\n+        return String.format(\"MapperConfig{match=%s, name=%s, labels=%s}\", match, name, labels);\n+    }\n+\n     public String getMatch() {\n         return match;\n     }\ndiff --git a/simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfigTest.java b/simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfigTest.java\nindex 708e27b7..e0ded697 100644\n--- a/simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfigTest.java\n+++ b/simpleclient_dropwizard/src/test/java/io/prometheus/client/dropwizard/samplebuilder/MapperConfigTest.java\n@@ -3,6 +3,7 @@ package io.prometheus.client.dropwizard.samplebuilder;\n import io.prometheus.client.dropwizard.samplebuilder.MapperConfig;\n import org.junit.Test;\n \n+import java.util.Collections;\n import java.util.HashMap;\n import java.util.Map;\n \n@@ -39,4 +40,19 @@ public class MapperConfigTest {\n         labels.put(\"not valid\", \"${0}\");\n         mapperConfig.setLabels(labels);\n     }\n-}\n\\ No newline at end of file\n+\n+    @Test\n+    public void toString_WHEN_EmptyConfig_AllGood() {\n+        final MapperConfig mapperConfig = new MapperConfig();\n+        assertEquals(\"MapperConfig{match=null, name=null, labels={}}\", mapperConfig.toString());\n+    }\n+\n+    @Test\n+    public void toString_WHEN_FullyConfigured_AllGood() {\n+        final Mapp",
+      "changed_functions": [
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfigTest.<imports>"
+      ],
+      "added_functions": [
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfig.toString()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfigTest.toString_WHEN_EmptyConfig_AllGood()",
+        "io.prometheus.client.dropwizard.samplebuilder.MapperConfigTest.toString_WHEN_FullyConfigured_AllGood()"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "9cf3437917a5942bf754ce2dfa9e93e398c39929",
+      "parent_id": "b4cfd145722e9f2d1843ba7e2dfc737369ca4e6a",
+      "author": "\u5434\u665f Wu Sheng",
+      "timestamp": "2019-01-08T09:32:04+08:00",
+      "message": "Fix a typo in code comments. (#455)\n\nSigned-off-by: Wu Sheng <wu.sheng@foxmail.com>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/Gauge.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/Gauge.java b/simpleclient/src/main/java/io/prometheus/client/Gauge.java\nindex a2ec4bc0..dc1b0d56 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/Gauge.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/Gauge.java\n@@ -29,9 +29,9 @@ import java.util.concurrent.Callable;\n  *         .name(\"inprogress_requests\").help(\"Inprogress requests.\").register();\n  *\n  *     void processRequest() {\n- *        inprogressRequest.inc();\n+ *        inprogressRequests.inc();\n  *        // Your code here.\n- *        inprogressRequest.dec();\n+ *        inprogressRequests.dec();\n  *     }\n  *   }\n  * }\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "fcde9554d759c397775298c64f99c0c169c8111b",
+      "parent_id": "9cf3437917a5942bf754ce2dfa9e93e398c39929",
+      "author": "Tom Wieczorek",
+      "timestamp": "2019-01-09T11:57:37+01:00",
+      "message": "Allow DefaultExports to be registered with an arbitrary CollectorRegistry (#450)\n\nSigned-off-by: Tom Wieczorek <t.wieczorek@yieldlab.de>",
+      "files": [
+        "simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java"
+      ],
+      "diff": "diff --git a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java\nindex a3a36732..79cd6ed5 100644\n--- a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java\n+++ b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/DefaultExports.java\n@@ -1,5 +1,7 @@\n package io.prometheus.client.hotspot;\n \n+import io.prometheus.client.CollectorRegistry;\n+\n /**\n  * Registers the default Hotspot collectors.\n  * <p>\n@@ -15,21 +17,31 @@ package io.prometheus.client.hotspot;\n  */\n public class DefaultExports {\n   private static boolean initialized = false;\n+\n   /**\n-   * Register the default Hotspot collectors.\n+   * Register the default Hotspot collectors with the default\n+   * registry. It is safe to call this method multiple times, as\n+   * this will only register the collectors once.\n    */\n   public static synchronized void initialize() {\n     if (!initialized) {\n-      new StandardExports().register();\n-      new MemoryPoolsExports().register();\n-      new MemoryAllocationExports().register();\n-      new BufferPoolsExports().register();\n-      new GarbageCollectorExports().register();\n-      new ThreadExports().register();\n-      new ClassLoadingExports().register();\n-      new VersionInfoExports().register();\n+      register(CollectorRegistry.defaultRegistry);\n       initialized = true;\n     }\n   }\n \n+  /**\n+   * Register the default Hotspot collectors with the given registry.\n+   */\n+  public static void register(CollectorRegistry registry) {\n+    new StandardExports().register(registry);\n+    new MemoryPoolsExports().register(registry);\n+    new MemoryAllocationExports().register(registry);\n+    new BufferPoolsExports().register(registry);\n+    new GarbageCollectorExports().register(registry);\n+    new ThreadExports().register(registry);\n+    new ClassLoadingExports().register(registry);\n+    new VersionInfoExports().reg",
+      "changed_functions": [
+        "io.prometheus.client.hotspot.DefaultExports.<imports>",
+        "io.prometheus.client.hotspot.DefaultExports.initialize()"
+      ],
+      "added_functions": [
+        "io.prometheus.client.hotspot.DefaultExports.register(CollectorRegistry)"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "923d23e33135044b59d1d736ebdfd29154ecca02",
+      "parent_id": "fcde9554d759c397775298c64f99c0c169c8111b",
+      "author": "Robin Karlsson",
+      "timestamp": "2019-01-13T11:59:12+01:00",
+      "message": "Set thread names in HTTPServer (#456)\n\nName threads in the HTTPServer thread pool to make them easily\r\nidentifiable in e.g. thread dumps.\r\n\r\nBefore: pool-1-thread-3\r\nAfter: prometheus-http-1-3\r\nSigned-off-by: Robin Karlsson <snago86@gmail.com>",
+      "files": [
+        "simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java"
+      ],
+      "diff": "diff --git a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\nindex 60022f0d..ab92450c 100644\n--- a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n+++ b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n@@ -17,6 +17,7 @@ import java.util.concurrent.ExecutionException;\n import java.util.concurrent.Executors;\n import java.util.concurrent.FutureTask;\n import java.util.concurrent.ThreadFactory;\n+import java.util.concurrent.atomic.AtomicInteger;\n import java.util.zip.GZIPOutputStream;\n \n import com.sun.net.httpserver.HttpHandler;\n@@ -112,11 +113,15 @@ public class HTTPServer {\n     }\n \n \n-    static class DaemonThreadFactory implements ThreadFactory {\n-        private ThreadFactory delegate;\n+    static class NamedDaemonThreadFactory implements ThreadFactory {\n+        private static final AtomicInteger POOL_NUMBER = new AtomicInteger(1);\n+\n+        private final int poolNumber = POOL_NUMBER.getAndIncrement();\n+        private final AtomicInteger threadNumber = new AtomicInteger(1);\n+        private final ThreadFactory delegate;\n         private final boolean daemon;\n \n-        DaemonThreadFactory(ThreadFactory delegate, boolean daemon) {\n+        NamedDaemonThreadFactory(ThreadFactory delegate, boolean daemon) {\n             this.delegate = delegate;\n             this.daemon = daemon;\n         }\n@@ -124,12 +129,13 @@ public class HTTPServer {\n         @Override\n         public Thread newThread(Runnable r) {\n             Thread t = delegate.newThread(r);\n+            t.setName(String.format(\"prometheus-http-%d-%d\", poolNumber, threadNumber.getAndIncrement()));\n             t.setDaemon(daemon);\n             return t;\n         }\n \n         static ThreadFactory defaultThreadFactory(boolean daemon) {\n-            return new DaemonThreadFactory(Executors.defaultThreadFactory(), daemon);\n",
+      "changed_functions": [
+        "io.prometheus.client.exporter.HTTPServer.<imports>",
+        "io.prometheus.client.exporter.HTTPServer.<init>(InetSocketAddress,CollectorRegistry,boolean)",
+        "io.prometheus.client.exporter.HTTPServer.start(boolean)"
+      ],
+      "added_functions": [
+        "io.prometheus.client.exporter.HTTPServer$NamedDaemonThreadFactory.<init>(ThreadFactory,boolean)",
+        "io.prometheus.client.exporter.HTTPServer$NamedDaemonThreadFactory.defaultThreadFactory(boolean)",
+        "io.prometheus.client.exporter.HTTPServer$NamedDaemonThreadFactory.newThread(Runnable)"
+      ],
+      "deleted_functions": [
+        "io.prometheus.client.exporter.HTTPServer$DaemonThreadFactory.<init>(ThreadFactory,boolean)",
+        "io.prometheus.client.exporter.HTTPServer$DaemonThreadFactory.defaultThreadFactory(boolean)",
+        "io.prometheus.client.exporter.HTTPServer$DaemonThreadFactory.newThread(Runnable)"
+      ],
+      "pr": null
+    },
+    {
+      "id": "6f97dbc868c16ae930fb19f422cdeba2d1176fbf",
+      "parent_id": "923d23e33135044b59d1d736ebdfd29154ecca02",
+      "author": "Jason B",
+      "timestamp": "2019-03-18T15:50:08-05:00",
+      "message": "fix typo (#464)\n\nSigned-off-by: Jason Brown <jason.brown@uptake.com>",
+      "files": [
+        "README.md"
+      ],
+      "diff": "diff --git a/README.md b/README.md\nindex 816adadb..41df6888 100644\n--- a/README.md\n+++ b/README.md\n@@ -491,7 +491,7 @@ default sensibly if omitted.\n \n There is a Spring AOP collector that allows you to annotate methods that you\n would like to instrument with a [Summary](#Summary), but without going through\n-the process of manually instaniating and registering your metrics classes. To\n+the process of manually instantiating and registering your metrics classes. To\n use the metrics annotations, simply add `simpleclient_spring_web` as a\n dependency, annotate a configuration class with `@EnablePrometheusTiming`, then\n annotate your Spring components as such:\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "95751e99f040e3f1bdbe671f74aef7a88e47660e",
+      "parent_id": "6f97dbc868c16ae930fb19f422cdeba2d1176fbf",
+      "author": "Jerome Meyer",
+      "timestamp": "2019-04-23T04:55:43-04:00",
+      "message": "Added comment to filteredMetricFamilySamples to clarify behavior (#474)\n\nSigned-off-by: Jerome Meyer <peergynt@users.noreply.github.com>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java b/simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java\nindex c0e71448..53afb5aa 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java\n@@ -130,6 +130,13 @@ public class CollectorRegistry {\n     return new MetricFamilySamplesEnumeration();\n   }\n \n+  /**\n+   * Enumeration of metrics matching the specified names.\n+   * <p>\n+   * Note that the provided set of names will be matched against the time series\n+   * name and not the metric name. For instance, to retrieve all samples from a\n+   * histogram, you must include the '_count', '_sum' and '_bucket' names.\n+   */\n   public Enumeration<Collector.MetricFamilySamples> filteredMetricFamilySamples(Set<String> includedNames) {\n     return new MetricFamilySamplesEnumeration(includedNames);\n   }\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "b64cfc192d63389195423cf0dce7d9b250e5bd86",
+      "parent_id": "95751e99f040e3f1bdbe671f74aef7a88e47660e",
+      "author": "0xflotus",
+      "timestamp": "2019-04-23T17:54:57+02:00",
+      "message": "fixed auto_describe (#475)\n\nSigned-off-by: 0xflotus <0xflotus@gmail.com>",
+      "files": [
+        "README.md"
+      ],
+      "diff": "diff --git a/README.md b/README.md\nindex 41df6888..41037ddd 100644\n--- a/README.md\n+++ b/README.md\n@@ -653,7 +653,7 @@ used to predetermine the names of time series a `CollectorRegistry` exposes and\n thus to detect collisions and duplicate registrations.\n \n Usually custom collectors do not have to implement `describe`. If `describe` is\n-not implemented and the CollectorRegistry was created with `auto_desribe=True`\n+not implemented and the CollectorRegistry was created with `auto_describe=True`\n (which is the case for the default registry) then `collect` will be called at\n registration time instead of `describe`. If this could cause problems, either\n implement a proper `describe`, or if that's not practical have `describe`\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "4e0e7527b048f1ffd0382dcb74c0b9dab23b4d9f",
+      "parent_id": "b64cfc192d63389195423cf0dce7d9b250e5bd86",
+      "author": "Simon Cooper",
+      "timestamp": "2019-04-24T11:10:58+01:00",
+      "message": "Allow a specific HttpServer to be specified, so HttpsServer could be used (#470) (#471)\n\nSigned-off-by: Simon Cooper <thecoop@runbox.com>",
+      "files": [
+        "simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java",
+        "simpleclient_httpserver/src/test/java/io/prometheus/client/exporter/TestHTTPServer.java"
+      ],
+      "diff": "diff --git a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\nindex ab92450c..85eb4e5c 100644\n--- a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n+++ b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n@@ -142,13 +142,15 @@ public class HTTPServer {\n     protected final HttpServer server;\n     protected final ExecutorService executorService;\n \n-\n     /**\n-     * Start a HTTP server serving Prometheus metrics from the given registry.\n+     * Start a HTTP server serving Prometheus metrics from the given registry using the given {@link HttpServer}.\n+     * The {@code httpServer} is expected to already be bound to an address\n      */\n-    public HTTPServer(InetSocketAddress addr, CollectorRegistry registry, boolean daemon) throws IOException {\n-        server = HttpServer.create();\n-        server.bind(addr, 3);\n+    public HTTPServer(HttpServer httpServer, CollectorRegistry registry, boolean daemon) throws IOException {\n+        if (httpServer.getAddress() == null)\n+            throw new IllegalArgumentException(\"HttpServer hasn't been bound to an address\");\n+\n+        server = httpServer;\n         HttpHandler mHandler = new HTTPMetricHandler(registry);\n         server.createContext(\"/\", mHandler);\n         server.createContext(\"/metrics\", mHandler);\n@@ -157,6 +159,13 @@ public class HTTPServer {\n         start(daemon);\n     }\n \n+    /**\n+     * Start a HTTP server serving Prometheus metrics from the given registry.\n+     */\n+    public HTTPServer(InetSocketAddress addr, CollectorRegistry registry, boolean daemon) throws IOException {\n+        this(HttpServer.create(addr, 3), registry, daemon);\n+    }\n+\n     /**\n      * Start a HTTP server serving Prometheus metrics from the given registry using non-daemon threads.\n      */\ndiff --git a/simpleclient_httpserver/src/test/java/io/pr",
+      "changed_functions": [
+        "io.prometheus.client.exporter.HTTPServer.<init>(InetSocketAddress,CollectorRegistry,boolean)",
+        "io.prometheus.client.exporter.TestHTTPServer.<imports>"
+      ],
+      "added_functions": [
+        "io.prometheus.client.exporter.HTTPServer.<init>(HttpServer,CollectorRegistry,boolean)",
+        "io.prometheus.client.exporter.TestHTTPServer.testUnbound()"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "62001352f37c22e01ff5c806148abca44b41ba81",
+      "parent_id": "4e0e7527b048f1ffd0382dcb74c0b9dab23b4d9f",
+      "author": "Yaroslav Klymko",
+      "timestamp": "2019-06-17T09:33:50+02:00",
+      "message": "slightly decrease thread contention by synchronizing once rather than \"number quantiles + 1\" times (#481)\n\nSigned-off-by: Yaroslav Klymko <t3hnar@gmail.com>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java",
+        "simpleclient/src/main/java/io/prometheus/client/TimeWindowQuantiles.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java b/simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java\nindex 875d3918..1ffb6538 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/CKMSQuantiles.java\n@@ -87,7 +87,7 @@ class CKMSQuantiles {\n      * \n      * @param value\n      */\n-    public synchronized void insert(double value) {\n+    public void insert(double value) {\n         buffer[bufferCount] = value;\n         bufferCount++;\n \n@@ -104,7 +104,7 @@ class CKMSQuantiles {\n      *            Queried quantile, e.g. 0.50 or 0.99.\n      * @return Estimated value at that quantile.\n      */\n-    public synchronized double get(double q) {\n+    public double get(double q) {\n         // clear the buffer\n         insertBatch();\n         compress();\ndiff --git a/simpleclient/src/main/java/io/prometheus/client/TimeWindowQuantiles.java b/simpleclient/src/main/java/io/prometheus/client/TimeWindowQuantiles.java\nindex 97be4d4d..cc60bc39 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/TimeWindowQuantiles.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/TimeWindowQuantiles.java\n@@ -27,19 +27,19 @@ class TimeWindowQuantiles {\n     this.durationBetweenRotatesMillis = TimeUnit.SECONDS.toMillis(maxAgeSeconds) / ageBuckets;\n   }\n \n-  public double get(double q) {\n+  public synchronized double get(double q) {\n     CKMSQuantiles currentBucket = rotate();\n     return currentBucket.get(q);\n   }\n \n-  public void insert(double value) {\n+  public synchronized void insert(double value) {\n     rotate();\n     for (CKMSQuantiles ckmsQuantiles : ringBuffer) {\n       ckmsQuantiles.insert(value);\n     }\n   }\n \n-  private synchronized CKMSQuantiles rotate() {\n+  private CKMSQuantiles rotate() {\n     long timeSinceLastRotateMillis = System.currentTimeMillis() - lastRotateTimestampMillis;\n     while (timeSinceLastRotateMillis > durationBetweenRotatesMillis)",
+      "changed_functions": [
+        "io.prometheus.client.CKMSQuantiles.get(double)",
+        "io.prometheus.client.CKMSQuantiles.insert(double)",
+        "io.prometheus.client.TimeWindowQuantiles.get(double)",
+        "io.prometheus.client.TimeWindowQuantiles.insert(double)",
+        "io.prometheus.client.TimeWindowQuantiles.rotate()"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "e28b835a2f86a17100691f82df8223c0dbdd1ec6",
+      "parent_id": "62001352f37c22e01ff5c806148abca44b41ba81",
+      "author": "Brian Brazil",
+      "timestamp": "2019-07-29T11:43:09+01:00",
+      "message": "Handle slashes in pgw grouping label values. (#491)\n\nGood base64 support was only added in Java 8,\r\nwe support back to Java 6 so this is a little unclean.\r\n\r\nSigned-off-by: Brian Brazil <brian.brazil@robustperception.io>",
+      "files": [
+        "simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java",
+        "simpleclient_pushgateway/src/test/java/io/prometheus/client/exporter/PushGatewayTest.java"
+      ],
+      "diff": "diff --git a/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java b/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\nindex 25894f68..161871ac 100644\n--- a/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\n+++ b/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\n@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;\n import java.io.IOException;\n import java.io.InputStream;\n import java.io.OutputStreamWriter;\n+import java.io.UnsupportedEncodingException;\n import java.net.HttpURLConnection;\n import java.net.InetAddress;\n import java.net.MalformedURLException;\n@@ -15,6 +16,7 @@ import java.net.UnknownHostException;\n import java.util.Collections;\n import java.util.HashMap;\n import java.util.Map;\n+import javax.xml.bind.DatatypeConverter;\n \n import io.prometheus.client.Collector;\n import io.prometheus.client.CollectorRegistry;\n@@ -79,7 +81,7 @@ public class PushGateway {\n    * @param serverBaseURL the base URL and optional context path of the Pushgateway server.\n    */\n   public PushGateway(URL serverBaseURL) {\n-    this.gatewayBaseURL = URI.create(serverBaseURL.toString() + \"/metrics/job/\")\n+    this.gatewayBaseURL = URI.create(serverBaseURL.toString() + \"/metrics/\")\n       .normalize()\n       .toString();\n   }\n@@ -275,11 +277,20 @@ public class PushGateway {\n   }\n \n   void doRequest(CollectorRegistry registry, String job, Map<String, String> groupingKey, String method) throws IOException {\n-    String url = gatewayBaseURL + URLEncoder.encode(job, \"UTF-8\");\n+    String url = gatewayBaseURL;\n+    if (job.contains(\"/\")) {\n+      url += \"job@base64/\" + base64url(job);\n+    } else {\n+      url += \"job/\" + URLEncoder.encode(job, \"UTF-8\");\n+    }\n \n     if (groupingKey != null) {\n       for (Map.Entry<String, String> entry: groupingKey.entrySet()) {\n-        url += \"/\" + entry.getKey() + \"/\" + URLEncoder.encode(entry.getValue(), \"UTF-8\");\n+",
+      "changed_functions": [
+        "io.prometheus.client.exporter.PushGateway.<imports>",
+        "io.prometheus.client.exporter.PushGateway.<init>(URL)",
+        "io.prometheus.client.exporter.PushGateway.doRequest(CollectorRegistry,String,Map,String)",
+        "io.prometheus.client.exporter.PushGatewayTest.testMultipleSlashesAreStrippedFromURL()",
+        "io.prometheus.client.exporter.PushGatewayTest.testOldPushWithSlashes()",
+        "io.prometheus.client.exporter.PushGatewayTest.testPushWithGroupingKeyWithSlashes()"
+      ],
+      "added_functions": [
+        "io.prometheus.client.exporter.PushGateway.base64url(String)"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "fbc3fc42f8470b55b5274c9921f6202f17ffc1bc",
+      "parent_id": "e28b835a2f86a17100691f82df8223c0dbdd1ec6",
+      "author": "Brian Brazil",
+      "timestamp": "2019-07-30T09:50:12+01:00",
+      "message": "Add circleci for testing. Remove Travis. (#493)\n\nSigned-off-by: Brian Brazil <brian.brazil@robustperception.io>",
+      "files": [
+        ".circleci/config.yml",
+        ".travis.yml"
+      ],
+      "diff": "diff --git a/.circleci/config.yml b/.circleci/config.yml\nnew file mode 100644\nindex 00000000..044b82b1\n--- /dev/null\n+++ b/.circleci/config.yml\n@@ -0,0 +1,18 @@\n+version: 2\n+jobs:\n+  build:\n+    working_directory: ~/circleci-java\n+    docker:\n+      - image: circleci/openjdk:8-jdk-stretch\n+\n+    steps: \n+      - checkout\n+      - restore_cache: # restore the saved cache after the first run or if `pom.xml` has changed\n+          key: circleci-demo-java-spring-{{ checksum \"pom.xml\" }}\n+      - run: mvn dependency:go-offline # gets the project dependencies\n+      - save_cache:\n+          paths:\n+            - ~/.m2\n+          key: circleci-demo-java-spring-{{ checksum \"pom.xml\" }}\n+      \n+      - run: mvn package\ndiff --git a/.travis.yml b/.travis.yml\ndeleted file mode 100644\nindex a210eb93..00000000\n--- a/.travis.yml\n+++ /dev/null\n@@ -1,12 +0,0 @@\n-language: java\n-\n-jdk:\n-  - oraclejdk8\n-\n-cache:\n-  directories:\n-  - $HOME/.m2\n-\n-script:\n-- ./mvnw test\n-- ./mvnw javadoc:aggregate\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "8b0c0458c77d6ff2cb4ade014daac52ecf57d827",
+      "parent_id": "fbc3fc42f8470b55b5274c9921f6202f17ffc1bc",
+      "author": "Jason Young",
+      "timestamp": "2019-08-14T12:13:30-05:00",
+      "message": "fixed one way to get a ConcurrentModificationException: (#495)\n\nUsing one object (namesCollectorsLock) to lock both names / collectors maps. Using a seperate object just to prevent confusion.\r\n\r\nSigned-off-by: Jason Young <jason.young@procentive.com>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java b/simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java\nindex 53afb5aa..d2a12c95 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/CollectorRegistry.java\n@@ -27,7 +27,7 @@ public class CollectorRegistry {\n    */\n   public static final CollectorRegistry defaultRegistry = new CollectorRegistry(true);\n \n-\n+  private final Object namesCollectorsLock = new Object();\n   private final Map<Collector, List<String>> collectorsToNames = new HashMap<Collector, List<String>>();\n   private final Map<String, Collector> namesToCollectors = new HashMap<String, Collector>();\n \n@@ -48,7 +48,7 @@ public class CollectorRegistry {\n    */\n   public void register(Collector m) {\n     List<String> names = collectorNames(m);\n-    synchronized (collectorsToNames) {\n+    synchronized (namesCollectorsLock) {\n       for (String name : names) {\n         if (namesToCollectors.containsKey(name)) {\n           throw new IllegalArgumentException(\"Collector already registered that provides name: \" + name);\n@@ -65,7 +65,7 @@ public class CollectorRegistry {\n    * Unregister a Collector.\n    */\n   public void unregister(Collector m) {\n-    synchronized (collectorsToNames) {\n+    synchronized (namesCollectorsLock) {\n       List<String> names = collectorsToNames.remove(m);\n       for (String name : names) {\n         namesToCollectors.remove(name);\n@@ -77,7 +77,7 @@ public class CollectorRegistry {\n    * Unregister all Collectors.\n    */\n   public void clear() {\n-    synchronized (collectorsToNames) {\n+    synchronized (namesCollectorsLock) {\n       collectorsToNames.clear();\n       namesToCollectors.clear();\n     }\n@@ -87,7 +87,7 @@ public class CollectorRegistry {\n    * A snapshot of the current collectors.\n    */\n   private Set<Collector> collectors() {\n-    synchronized (collectorsToNames) {\n+    synchronized (namesCol",
+      "changed_functions": [
+        "io.prometheus.client.CollectorRegistry",
+        "io.prometheus.client.CollectorRegistry$MetricFamilySamplesEnumeration.includedCollectorIterator(Set)",
+        "io.prometheus.client.CollectorRegistry.clear()",
+        "io.prometheus.client.CollectorRegistry.collectors()",
+        "io.prometheus.client.CollectorRegistry.register(Collector)",
+        "io.prometheus.client.CollectorRegistry.unregister(Collector)"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "10fa80b9fc9a3be66d95fbad9760e337ed465495",
+      "parent_id": "8b0c0458c77d6ff2cb4ade014daac52ecf57d827",
+      "author": "ugniusb",
+      "timestamp": "2019-09-04T20:46:03+03:00",
+      "message": "Don't sanitize away colons in metric names (#498)\n\nThe docs specify that colons (`:`) are allowed in metric names, but\r\n`Collector.sanitizeMetricName` removes them.\r\n\r\nSigned-off-by: ugniusb <ugniusb@wix.com>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/Collector.java",
+        "simpleclient/src/test/java/io/prometheus/client/CollectorTest.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/Collector.java b/simpleclient/src/main/java/io/prometheus/client/Collector.java\nindex 2d90cc8c..11599af5 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/Collector.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/Collector.java\n@@ -183,8 +183,8 @@ public abstract class Collector {\n     }\n   }\n \n-  private static final Pattern SANITIZE_PREFIX_PATTERN = Pattern.compile(\"^[^a-zA-Z_]\");\n-  private static final Pattern SANITIZE_BODY_PATTERN = Pattern.compile(\"[^a-zA-Z0-9_]\");\n+  private static final Pattern SANITIZE_PREFIX_PATTERN = Pattern.compile(\"^[^a-zA-Z_:]\");\n+  private static final Pattern SANITIZE_BODY_PATTERN = Pattern.compile(\"[^a-zA-Z0-9_:]\");\n \n   /**\n    * Sanitize metric name\ndiff --git a/simpleclient/src/test/java/io/prometheus/client/CollectorTest.java b/simpleclient/src/test/java/io/prometheus/client/CollectorTest.java\nindex 209e94ee..6c7fd358 100644\n--- a/simpleclient/src/test/java/io/prometheus/client/CollectorTest.java\n+++ b/simpleclient/src/test/java/io/prometheus/client/CollectorTest.java\n@@ -9,5 +9,6 @@ public class CollectorTest {\n   public void sanitizeMetricName() throws Exception {\n       assertEquals(\"_hoge\", Collector.sanitizeMetricName(\"0hoge\"));\n       assertEquals(\"foo_bar0\", Collector.sanitizeMetricName(\"foo.bar0\"));\n+      assertEquals(\":baz::\", Collector.sanitizeMetricName(\":baz::\"));\n   }\n }\n",
+      "changed_functions": [
+        "io.prometheus.client.Collector",
+        "io.prometheus.client.CollectorTest.sanitizeMetricName()"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "d7825cf87cd61a65b20fc2277b8f5e52bd7ec5f7",
+      "parent_id": "10fa80b9fc9a3be66d95fbad9760e337ed465495",
+      "author": "Rudolf Rakos",
+      "timestamp": "2019-09-05T15:42:09+02:00",
+      "message": "Use atomics instead of synchronized for Gauge (#482)\n\n* Use atomic update instead of synchronized for Gauge\r\n* Introduce DoubleAdder#set to avoid allocations in Gauge#set\r\n\r\nSigned-off-by: Rudolf Rakos <rrakos@evolutiongaming.com>\r",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/DoubleAdder.java",
+        "simpleclient/src/main/java/io/prometheus/client/Gauge.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/DoubleAdder.java b/simpleclient/src/main/java/io/prometheus/client/DoubleAdder.java\nindex cf24031c..8be7a6e2 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/DoubleAdder.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/DoubleAdder.java\n@@ -94,8 +94,37 @@ public class DoubleAdder extends Striped64 implements Serializable {\n      * @return the sum\n      */\n     public double sum() {\n-        Cell[] as = cells;\n-        double sum = Double.longBitsToDouble(base);\n+        // On concurrent `sum` and `set`, it is acceptable to `get` an outdated `value`.\n+        // On concurrent `sum` and `add`, it is acceptable to `get` an outdated `value`.\n+        // On concurrent `sum` and `set` and `add`, it is possible to `get` an outdated `value`.\n+\n+        // Correctness is guaranteed by `volatile` memory access ordering and visibility semantics.\n+        // Program order:\n+        //  - writes in `set` - `busy` (CAS), `cells` (Wc), `base` (Wb), `busy`\n+        //  - reads in `sum` - `cells` (Rc), `base` (Rb), `busy`, `cells` (Cc), `base` (Cb)\n+        // Note that:\n+        //  - `busy` is written after `cells` and `base`\n+        //  - `busy` is read after `cells` and `base`, then `cells` and `base` is re-read after `busy`\n+        // In other words:\n+        //  - if we see the write to `busy`, then we must see the write to `cells` and `busy` on re-read\n+        //  - if we don't see the write to `busy`, then we must retry as we have no guarantees\n+        // Execution order (in the former case):\n+        //  - serial\n+        //    - old result - Rc, Rb, Cc, Cb, Wc, Wb\n+        //    - new result - Wc, Wb, Rc, Rb, Cc, Cb\n+        //  - concurrent\n+        //    - old result - Rc, Wc, Rb, Wb, Cc, Cb - retry (superfluous)\n+        //    - new result - Wc, Rc, Wb, Rb, Cc, Cb\n+        //    - invalid result - Rc, Wc, Wb, Rb, Cc, Cb - retry\n+        //    - invalid result - Wc, Rc, Rb, Wb, Cc, Cb -",
+      "changed_functions": [
+        "io.prometheus.client.DoubleAdder.sum()",
+        "io.prometheus.client.Gauge$Child.get()",
+        "io.prometheus.client.Gauge$Child.set(double)"
+      ],
+      "added_functions": [
+        "io.prometheus.client.DoubleAdder.set(double)"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "3f3bf76d62cae7ab44445a788a8f9e671189e218",
+      "parent_id": "d7825cf87cd61a65b20fc2277b8f5e52bd7ec5f7",
+      "author": "Brian Brazil",
+      "timestamp": "2019-09-24T11:42:23+01:00",
+      "message": "[maven-release-plugin] prepare release parent-0.7.0",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex 5a8b768a..a066b407 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.6.1-SNAPSHOT</version>\n+        <version>0.7.0</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -44,7 +44,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.6.1-SNAPSHOT</version>\n+            <version>0.7.0</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex 29822221..47604a06 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.6.1-SNAPSHOT</version>\n+    <version>0.7.0</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>HEAD</tag>\n+        <tag>parent-0.7.0</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex e102bb98..d9f1a1bb 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.6.1-SNAPSHOT</version>\n+        <version>0.7.0</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex f882b57b..1cf0d11b 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "c2cc42921d465b2b7f5a7eb23c901126b24a5c4a",
+      "parent_id": "3f3bf76d62cae7ab44445a788a8f9e671189e218",
+      "author": "Brian Brazil",
+      "timestamp": "2019-09-24T11:42:31+01:00",
+      "message": "[maven-release-plugin] prepare for next development iteration",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex a066b407..84535b09 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.7.0</version>\n+        <version>0.7.1-SNAPSHOT</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -44,7 +44,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.7.0</version>\n+            <version>0.7.1-SNAPSHOT</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex 47604a06..4ee608a4 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.7.0</version>\n+    <version>0.7.1-SNAPSHOT</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>parent-0.7.0</tag>\n+        <tag>HEAD</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex d9f1a1bb..fc6211e5 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.7.0</version>\n+        <version>0.7.1-SNAPSHOT</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex 1cf0d11b..44283a3f 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "cc85e9a0a81d96afe6d80d0ba39ad1b347b96b8d",
+      "parent_id": "c2cc42921d465b2b7f5a7eb23c901126b24a5c4a",
+      "author": "Brian Brazil",
+      "timestamp": "2019-09-24T12:43:51+01:00",
+      "message": "Update for 0.7.0\n\nWe've on circleci now.\n\nSigned-off-by: Brian Brazil <brian.brazil@robustperception.io>",
+      "files": [
+        "README.md"
+      ],
+      "diff": "diff --git a/README.md b/README.md\nindex 41037ddd..591afd27 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,7 +1,8 @@\n # Prometheus JVM Client\n It supports Java, Clojure, Scala, JRuby, and anything else that runs on the JVM.\n \n-[![Build Status](https://travis-ci.org/prometheus/client_java.png?branch=master)](https://travis-ci.org/prometheus/client_java)\n+[![Build Status](https://circleci.com/gh/prometheus/client_java.svg?style=svg)](https://circleci.com/gh/prometheus/client_java)\n+\n \n Table of Contents\n =================\n@@ -40,25 +41,25 @@ version can be found on in the maven repository for\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient</artifactId>\n-  <version>0.6.0</version>\n+  <version>0.7.0</version>\n </dependency>\n <!-- Hotspot JVM metrics-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_hotspot</artifactId>\n-  <version>0.6.0</version>\n+  <version>0.7.0</version>\n </dependency>\n <!-- Exposition HTTPServer-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_httpserver</artifactId>\n-  <version>0.6.0</version>\n+  <version>0.7.0</version>\n </dependency>\n <!-- Pushgateway exposition-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_pushgateway</artifactId>\n-  <version>0.6.0</version>\n+  <version>0.7.0</version>\n </dependency>\n ```\n \n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "ba220f75c8d4ced25b4a18cbb92abb61e6fc626e",
+      "parent_id": "cc85e9a0a81d96afe6d80d0ba39ad1b347b96b8d",
+      "author": "Christophe TARDELLA",
+      "timestamp": "2019-10-07T13:19:28+02:00",
+      "message": "Add a class cast check to avoid ClassCastException (#505)\n\nFIX #504\r\n\r\nSigned-off-by: Christophe TARDELLA <christophe.tardella@gmail.com>",
+      "files": [
+        "simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java",
+        "simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/MemoryAllocationExportsTest.java"
+      ],
+      "diff": "diff --git a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java\nindex afad2590..b5a2754d 100644\n--- a/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java\n+++ b/simpleclient_hotspot/src/main/java/io/prometheus/client/hotspot/MemoryAllocationExports.java\n@@ -25,8 +25,10 @@ public class MemoryAllocationExports extends Collector {\n \n   public MemoryAllocationExports() {\n     AllocationCountingNotificationListener listener = new AllocationCountingNotificationListener(allocatedCounter);\n-    for (GarbageCollectorMXBean garbageCollectorMXBean : ManagementFactory.getGarbageCollectorMXBeans()) {\n-      ((NotificationEmitter) garbageCollectorMXBean).addNotificationListener(listener, null, null);\n+    for (GarbageCollectorMXBean garbageCollectorMXBean : getGarbageCollectorMXBeans()) {\n+      if (garbageCollectorMXBean instanceof NotificationEmitter) {\n+        ((NotificationEmitter) garbageCollectorMXBean).addNotificationListener(listener, null, null);\n+      }\n     }\n   }\n \n@@ -97,4 +99,8 @@ public class MemoryAllocationExports extends Collector {\n       return last == null ? 0 : last;\n     }\n   }\n+\n+  protected List<GarbageCollectorMXBean> getGarbageCollectorMXBeans() {\n+    return ManagementFactory.getGarbageCollectorMXBeans();\n+  }\n }\ndiff --git a/simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/MemoryAllocationExportsTest.java b/simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/MemoryAllocationExportsTest.java\nindex 0eb4d38c..367b8633 100644\n--- a/simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/MemoryAllocationExportsTest.java\n+++ b/simpleclient_hotspot/src/test/java/io/prometheus/client/hotspot/MemoryAllocationExportsTest.java\n@@ -2,6 +2,13 @@ package io.prometheus.client.hotspot;\n \n import io.prometheus.client.Counter;\n import org.junit.Test;\n+import ",
+      "changed_functions": [
+        "io.prometheus.client.hotspot.MemoryAllocationExports.<init>()",
+        "io.prometheus.client.hotspot.MemoryAllocationExportsTest.<imports>"
+      ],
+      "added_functions": [
+        "io.prometheus.client.hotspot.MemoryAllocationExports.getGarbageCollectorMXBeans()",
+        "io.prometheus.client.hotspot.MemoryAllocationExportsTest.testConstructorShouldIgnoreNotNotificationEmitterClasses()"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "f3f69858f84fb447732bbb33534e54be48f22afc",
+      "parent_id": "ba220f75c8d4ced25b4a18cbb92abb61e6fc626e",
+      "author": "Bj\u00f6rn Rabenstein",
+      "timestamp": "2019-10-14T15:11:18+02:00",
+      "message": "Merge pull request #507 from prometheus/pgw200\n\nAllow for 200 response code from pgw 0.10.0",
+      "files": [
+        "simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java",
+        "simpleclient_pushgateway/src/test/java/io/prometheus/client/exporter/PushGatewayTest.java"
+      ],
+      "diff": "diff --git a/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java b/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\nindex 161871ac..b8a3bbc1 100644\n--- a/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\n+++ b/simpleclient_pushgateway/src/main/java/io/prometheus/client/exporter/PushGateway.java\n@@ -313,10 +313,10 @@ public class PushGateway {\n       }\n \n       int response = connection.getResponseCode();\n-      if (response != HttpURLConnection.HTTP_ACCEPTED) {\n+      if (response/100 != 2) {\n         String errorMessage;\n         InputStream errorStream = connection.getErrorStream();\n-        if(response >= 400 && errorStream != null) {\n+        if(errorStream != null) {\n           String errBody = readFromStream(errorStream);\n           errorMessage = \"Response code from \" + url + \" was \" + response + \", response body: \" + errBody;\n         } else {\ndiff --git a/simpleclient_pushgateway/src/test/java/io/prometheus/client/exporter/PushGatewayTest.java b/simpleclient_pushgateway/src/test/java/io/prometheus/client/exporter/PushGatewayTest.java\nindex e3be4dde..0127f1db 100644\n--- a/simpleclient_pushgateway/src/test/java/io/prometheus/client/exporter/PushGatewayTest.java\n+++ b/simpleclient_pushgateway/src/test/java/io/prometheus/client/exporter/PushGatewayTest.java\n@@ -60,6 +60,16 @@ public class PushGatewayTest {\n     pg.push(registry, \"j\");\n   }\n \n+  @Test\n+  public void testPush200Response() throws IOException {\n+    mockServerClient.when(\n+        request()\n+          .withMethod(\"PUT\")\n+          .withPath(\"/metrics/job/j\")\n+      ).respond(response().withStatusCode(200));\n+    pg.push(registry, \"j\");\n+  }\n+\n   @Test(expected=IOException.class)\n   public void testNon202ResponseThrows() throws IOException {\n     mockServerClient.when(\n",
+      "changed_functions": [
+        "io.prometheus.client.exporter.PushGateway.doRequest(CollectorRegistry,String,Map,String)"
+      ],
+      "added_functions": [
+        "io.prometheus.client.exporter.PushGatewayTest.testPush200Response()"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "2e002d336f08d22bb17ca9fdaae2fcdd5439e22e",
+      "parent_id": "f3f69858f84fb447732bbb33534e54be48f22afc",
+      "author": "Brian Brazil",
+      "timestamp": "2019-10-23T12:17:02+01:00",
+      "message": "[maven-release-plugin] prepare release parent-0.8.0",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex 84535b09..cf1f81f4 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.7.1-SNAPSHOT</version>\n+        <version>0.8.0</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -44,7 +44,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.7.1-SNAPSHOT</version>\n+            <version>0.8.0</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex 4ee608a4..a09d3f56 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.7.1-SNAPSHOT</version>\n+    <version>0.8.0</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>HEAD</tag>\n+        <tag>parent-0.8.0</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex fc6211e5..116416f7 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.7.1-SNAPSHOT</version>\n+        <version>0.8.0</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex 44283a3f..cbfa6fb9 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "2e250e4efa5f770af9309e9ba6a3db3b4af5368c",
+      "parent_id": "2e002d336f08d22bb17ca9fdaae2fcdd5439e22e",
+      "author": "Brian Brazil",
+      "timestamp": "2019-10-23T12:17:14+01:00",
+      "message": "[maven-release-plugin] prepare for next development iteration",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex cf1f81f4..a1bcf048 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.8.0</version>\n+        <version>0.8.1-SNAPSHOT</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -44,7 +44,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.8.0</version>\n+            <version>0.8.1-SNAPSHOT</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex a09d3f56..c33b175c 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.8.0</version>\n+    <version>0.8.1-SNAPSHOT</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>parent-0.8.0</tag>\n+        <tag>HEAD</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex 116416f7..eebf7e0d 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.8.0</version>\n+        <version>0.8.1-SNAPSHOT</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex cbfa6fb9..21ff86e8 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "c33fab09d78d360128ad62e99d1880039e38b604",
+      "parent_id": "2e250e4efa5f770af9309e9ba6a3db3b4af5368c",
+      "author": "Brian Brazil",
+      "timestamp": "2019-10-23T12:57:07+01:00",
+      "message": "Update for 0.8.0\n\nSigned-off-by: Brian Brazil <brian.brazil@robustperception.io>",
+      "files": [
+        "README.md"
+      ],
+      "diff": "diff --git a/README.md b/README.md\nindex 591afd27..023c6bb3 100644\n--- a/README.md\n+++ b/README.md\n@@ -41,25 +41,25 @@ version can be found on in the maven repository for\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient</artifactId>\n-  <version>0.7.0</version>\n+  <version>0.8.0</version>\n </dependency>\n <!-- Hotspot JVM metrics-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_hotspot</artifactId>\n-  <version>0.7.0</version>\n+  <version>0.8.0</version>\n </dependency>\n <!-- Exposition HTTPServer-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_httpserver</artifactId>\n-  <version>0.7.0</version>\n+  <version>0.8.0</version>\n </dependency>\n <!-- Pushgateway exposition-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_pushgateway</artifactId>\n-  <version>0.7.0</version>\n+  <version>0.8.0</version>\n </dependency>\n ```\n \n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "b61dd232a504e20dad404a2bf3e2c0b8661c212a",
+      "parent_id": "c33fab09d78d360128ad62e99d1880039e38b604",
+      "author": "Dzmitry Lazerka",
+      "timestamp": "2019-11-14T04:58:07-08:00",
+      "message": "Don't throw NPE if `.help()` wasn't called (#458)\n\nSee issue #457\r\n\r\nSigned-off-by: Dzmitry Lazerka <dlazerka@gmail.com>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/SimpleCollector.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/SimpleCollector.java b/simpleclient/src/main/java/io/prometheus/client/SimpleCollector.java\nindex ed8c5c8a..a70d5d4e 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/SimpleCollector.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/SimpleCollector.java\n@@ -162,7 +162,7 @@ public abstract class SimpleCollector<Child> extends Collector {\n     }\n     fullname = name;\n     checkMetricName(fullname);\n-    if (b.help.isEmpty()) throw new IllegalStateException(\"Help hasn't been set.\");\n+    if (b.help != null && b.help.isEmpty()) throw new IllegalStateException(\"Help hasn't been set.\");\n     help = b.help;\n     labelNames = Arrays.asList(b.labelNames);\n \n",
+      "changed_functions": [
+        "io.prometheus.client.SimpleCollector.<init>(Builder)"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "ef16c43f63128c14627eeff301a32c12e7751a4e",
+      "parent_id": "b61dd232a504e20dad404a2bf3e2c0b8661c212a",
+      "author": "Christian Schlichtherle",
+      "timestamp": "2019-12-05T20:14:02+04:00",
+      "message": "Don't wrap a RuntimeException in another RuntimeException. (#488)\n\n* Don't wrap a RuntimeException in another RuntimeException.\r\n\r\nSigned-off-by: Christian Schlichtherle <christian@schlichtherle.de>\r",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/Histogram.java",
+        "simpleclient/src/main/java/io/prometheus/client/Summary.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/Histogram.java b/simpleclient/src/main/java/io/prometheus/client/Histogram.java\nindex 2b289806..1d8b1a2f 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/Histogram.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/Histogram.java\n@@ -219,6 +219,8 @@ public class Histogram extends SimpleCollector<Histogram.Child> implements Colle\n \n       try {\n         return timeable.call();\n+      } catch (RuntimeException e) {\n+        throw e;\n       } catch (Exception e) {\n         throw new RuntimeException(e);\n       } finally {\ndiff --git a/simpleclient/src/main/java/io/prometheus/client/Summary.java b/simpleclient/src/main/java/io/prometheus/client/Summary.java\nindex a341f251..4d79e558 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/Summary.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/Summary.java\n@@ -226,6 +226,8 @@ public class Summary extends SimpleCollector<Summary.Child> implements Counter.D\n \n       try {\n         return timeable.call();\n+      } catch (RuntimeException e) {\n+        throw e;\n       } catch (Exception e) {\n         throw new RuntimeException(e);\n       } finally {\n",
+      "changed_functions": [
+        "io.prometheus.client.Histogram$Child.time(Callable)",
+        "io.prometheus.client.Summary$Child.time(Callable)"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "58ec05265e11793af2c854789a152ce28d62fcba",
+      "parent_id": "ef16c43f63128c14627eeff301a32c12e7751a4e",
+      "author": "Simon Legner",
+      "timestamp": "2020-01-22T00:47:15+01:00",
+      "message": "Fix typo \"Caffiene\" (#521)\n\nSigned-off-by: Simon Legner <Simon.Legner@gmail.com>",
+      "files": [
+        "simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java"
+      ],
+      "diff": "diff --git a/simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java b/simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java\nindex d32ddb44..4b7d32ed 100644\n--- a/simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java\n+++ b/simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java\n@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentMap;\n \n \n /**\n- * Collect metrics from Caffiene's com.github.benmanes.caffeine.cache.Cache.\n+ * Collect metrics from Caffeine's com.github.benmanes.caffeine.cache.Cache.\n  * <p>\n  * <pre>{@code\n  *\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "49c355753f2a00db7bfc5ceb2cf20f0113b65642",
+      "parent_id": "58ec05265e11793af2c854789a152ce28d62fcba",
+      "author": "Brian Brazil",
+      "timestamp": "2020-01-23T11:34:27+00:00",
+      "message": "Update to also work on JVM11, use consistent mockito version. (#522)\n\nSigned-off-by: Brian Brazil <brian.brazil@robustperception.io>",
+      "files": [
+        "benchmark/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_servlet/src/test/java/io/prometheus/client/exporter/MetricsServletTest.java"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex a1bcf048..faff9340 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -35,6 +35,11 @@\n             <artifactId>jmh-generator-annprocess</artifactId>\n             <version>1.3.2</version>\n         </dependency>\n+        <dependency>\n+            <groupId>javax.annotation</groupId>\n+            <artifactId>javax.annotation-api</artifactId>\n+            <version>1.3.1</version>\n+        </dependency>\n \n         <dependency>\n             <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex 21ff86e8..3f89ecb9 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -56,7 +56,7 @@\n         <dependency>\n             <groupId>org.mockito</groupId>\n             <artifactId>mockito-core</artifactId>\n-            <version>1.9.5</version>\n+            <version>2.28.2</version>\n             <scope>test</scope>\n         </dependency>\n         <dependency>\ndiff --git a/simpleclient_dropwizard/pom.xml b/simpleclient_dropwizard/pom.xml\nindex 7a0c41b6..1f5fd5bc 100644\n--- a/simpleclient_dropwizard/pom.xml\n+++ b/simpleclient_dropwizard/pom.xml\n@@ -58,7 +58,7 @@\n         <dependency>\n             <groupId>org.mockito</groupId>\n             <artifactId>mockito-core</artifactId>\n-            <version>2.10.0</version>\n+            <version>2.28.2</version>\n             <scope>test</scope>\n         </dependency>\n     </dependencies>\ndiff --git a/simpleclient_guava/pom.xml b/simpleclient_guava/pom.xml\nindex b5f62eeb..e426aabb 100644\n--- a/simpleclient_guava/pom.xml\n+++ b/simpleclient_guava/pom.xml\n@@ -56,7 +56,7 @@\n         <dependency>\n             <groupId>org.mockito</groupId>\n             <artifactId>mockito-core</artifactId>\n-            <version>1.9.5</version>\n+            <version>2.28.2</version>\n             <scope>test</scope>\n         </dependency>\n         <dependency>\ndiff --git a/simpleclient_hotspot/pom.xml b/simpleclient_hotsp",
+      "changed_functions": [
+        "io.prometheus.client.exporter.MetricsServletTest.<imports>",
+        "io.prometheus.client.exporter.MetricsServletTest.testWriterIsClosedOnException()"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "89a69478fa1d3702919858fe57ad812fe3e35506",
+      "parent_id": "49c355753f2a00db7bfc5ceb2cf20f0113b65642",
+      "author": "Brian Brazil",
+      "timestamp": "2020-01-23T11:47:59+00:00",
+      "message": "Make javadoc work for release on jvm11\n\nSigned-off-by: Brian Brazil <brian.brazil@robustperception.io>",
+      "files": [
+        "pom.xml"
+      ],
+      "diff": "diff --git a/pom.xml b/pom.xml\nindex c33b175c..9fc5cc24 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -117,6 +117,8 @@\n                     <encoding>UTF-8</encoding>\n                     <docencoding>UTF-8</docencoding>\n                     <linksource>true</linksource>\n+                    <source>8</source>\n+                    <javadocExecutable>${java.home}/bin/javadoc</javadocExecutable>\n                 </configuration>\n                 <executions>\n                     <execution>\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "325c332317ef6055326421420f9898daee5345ed",
+      "parent_id": "89a69478fa1d3702919858fe57ad812fe3e35506",
+      "author": "Brian Brazil",
+      "timestamp": "2020-01-23T11:51:46+00:00",
+      "message": "[maven-release-plugin] prepare release parent-0.8.1",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex faff9340..b10c4826 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.8.1-SNAPSHOT</version>\n+        <version>0.8.1</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -49,7 +49,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.8.1-SNAPSHOT</version>\n+            <version>0.8.1</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex 9fc5cc24..e7561cf6 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.8.1-SNAPSHOT</version>\n+    <version>0.8.1</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>HEAD</tag>\n+        <tag>parent-0.8.1</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex eebf7e0d..c0ccb6d1 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.8.1-SNAPSHOT</version>\n+        <version>0.8.1</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex 3f89ecb9..1eb6b9e0 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "a859e18fefdf15112bb5aa1468953c7560919052",
+      "parent_id": "325c332317ef6055326421420f9898daee5345ed",
+      "author": "Brian Brazil",
+      "timestamp": "2020-01-23T11:51:54+00:00",
+      "message": "[maven-release-plugin] prepare for next development iteration",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex b10c4826..adbda13a 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.8.1</version>\n+        <version>0.8.2-SNAPSHOT</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -49,7 +49,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.8.1</version>\n+            <version>0.8.2-SNAPSHOT</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex e7561cf6..d3f19a30 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.8.1</version>\n+    <version>0.8.2-SNAPSHOT</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>parent-0.8.1</tag>\n+        <tag>HEAD</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex c0ccb6d1..1136898b 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.8.1</version>\n+        <version>0.8.2-SNAPSHOT</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex 1eb6b9e0..6b03d5c0 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "a814b67a3f5a04771fd4a1ab3c5061849b9537b1",
+      "parent_id": "a859e18fefdf15112bb5aa1468953c7560919052",
+      "author": "Brian Brazil",
+      "timestamp": "2020-01-23T12:07:51+00:00",
+      "message": "Update for 0.8.1\n\nSigned-off-by: Brian Brazil <brian.brazil@robustperception.io>",
+      "files": [
+        "README.md"
+      ],
+      "diff": "diff --git a/README.md b/README.md\nindex 023c6bb3..a917249d 100644\n--- a/README.md\n+++ b/README.md\n@@ -41,25 +41,25 @@ version can be found on in the maven repository for\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient</artifactId>\n-  <version>0.8.0</version>\n+  <version>0.8.1</version>\n </dependency>\n <!-- Hotspot JVM metrics-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_hotspot</artifactId>\n-  <version>0.8.0</version>\n+  <version>0.8.1</version>\n </dependency>\n <!-- Exposition HTTPServer-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_httpserver</artifactId>\n-  <version>0.8.0</version>\n+  <version>0.8.1</version>\n </dependency>\n <!-- Pushgateway exposition-->\n <dependency>\n   <groupId>io.prometheus</groupId>\n   <artifactId>simpleclient_pushgateway</artifactId>\n-  <version>0.8.0</version>\n+  <version>0.8.1</version>\n </dependency>\n ```\n \n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "72593071d99924eb9c71eb0e385c78d218fec220",
+      "parent_id": "a814b67a3f5a04771fd4a1ab3c5061849b9537b1",
+      "author": "Max",
+      "timestamp": "2020-02-13T17:55:15+01:00",
+      "message": "Remove the mention of JMX from the included connectors (#527)\n\nSigned-off-by: Max Streese <max.streese@ttmzero.com>",
+      "files": [
+        "README.md"
+      ],
+      "diff": "diff --git a/README.md b/README.md\nindex a917249d..f49f65f2 100644\n--- a/README.md\n+++ b/README.md\n@@ -294,7 +294,7 @@ class YourClass {\n \n ## Included Collectors\n \n-The Java client includes collectors for garbage collection, memory pools, JMX, classloading, and thread counts.\n+The Java client includes collectors for garbage collection, memory pools, classloading, and thread counts.\n These can be added individually or just use the `DefaultExports` to conveniently register them.\n \n ```java\n",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "c3dc1f2506108761414309210c3a98e775e331a4",
+      "parent_id": "72593071d99924eb9c71eb0e385c78d218fec220",
+      "author": "Brajesh Kumar",
+      "timestamp": "2020-02-28T17:11:20+00:00",
+      "message": "Added health check api to the client. (#534)\n\n* Added health check api to the client.\r\nhttps://github.com/prometheus/jmx_exporter/issues/465\r\n\r\nSigned-off-by: Brajesh Kumar <brjkumar@amazon.com>\r",
+      "files": [
+        "simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java",
+        "simpleclient_httpserver/src/test/java/io/prometheus/client/exporter/TestHTTPServer.java"
+      ],
+      "diff": "diff --git a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\nindex 85eb4e5c..2a6c033d 100644\n--- a/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n+++ b/simpleclient_httpserver/src/main/java/io/prometheus/client/exporter/HTTPServer.java\n@@ -42,9 +42,13 @@ public class HTTPServer {\n         }\n     }\n \n+    /**\n+     * Handles Metrics collections from the given registry.\n+     */\n     static class HTTPMetricHandler implements HttpHandler {\n         private CollectorRegistry registry;\n         private final LocalByteArray response = new LocalByteArray();\n+        private final static String HEALTHY_RESPONSE = \"Exporter is Healthy.\";\n \n         HTTPMetricHandler(CollectorRegistry registry) {\n           this.registry = registry;\n@@ -54,16 +58,21 @@ public class HTTPServer {\n         public void handle(HttpExchange t) throws IOException {\n             String query = t.getRequestURI().getRawQuery();\n \n+            String contextPath = t.getHttpContext().getPath();\n             ByteArrayOutputStream response = this.response.get();\n             response.reset();\n             OutputStreamWriter osw = new OutputStreamWriter(response);\n-            TextFormat.write004(osw,\n-                    registry.filteredMetricFamilySamples(parseQuery(query)));\n+            if (\"/-/healthy\".equals(contextPath)) {\n+                osw.write(HEALTHY_RESPONSE);\n+            } else {\n+                TextFormat.write004(osw,\n+                        registry.filteredMetricFamilySamples(parseQuery(query)));\n+            }\n+\n             osw.flush();\n             osw.close();\n             response.flush();\n             response.close();\n-\n             t.getResponseHeaders().set(\"Content-Type\",\n                     TextFormat.CONTENT_TYPE_004);\n             if (shouldUseCompression(t)) {\n@@ -154,6 +163,7 @@ public class HTTPServer {\n       ",
+      "changed_functions": [
+        "io.prometheus.client.exporter.HTTPServer$HTTPMetricHandler",
+        "io.prometheus.client.exporter.HTTPServer$HTTPMetricHandler.handle(HttpExchange)",
+        "io.prometheus.client.exporter.HTTPServer.<init>(HttpServer,CollectorRegistry,boolean)",
+        "io.prometheus.client.exporter.TestHTTPServer.request(String)",
+        "io.prometheus.client.exporter.TestHTTPServer.requestWithCompression(String)"
+      ],
+      "added_functions": [
+        "io.prometheus.client.exporter.TestHTTPServer.request(String,String)",
+        "io.prometheus.client.exporter.TestHTTPServer.requestWithCompression(String,String)",
+        "io.prometheus.client.exporter.TestHTTPServer.testHealth()",
+        "io.prometheus.client.exporter.TestHTTPServer.testHealthGzipCompression()"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "f0c6e707432e3fecf1385720b00ceb640a93ccc8",
+      "parent_id": "c3dc1f2506108761414309210c3a98e775e331a4",
+      "author": "Raphael P. Barazzutti",
+      "timestamp": "2020-03-09T13:16:26+00:00",
+      "message": "Validate internal state",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/Summary.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/Summary.java b/simpleclient/src/main/java/io/prometheus/client/Summary.java\nindex 4d79e558..405c16ec 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/Summary.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/Summary.java\n@@ -277,6 +277,8 @@ public class Summary extends SimpleCollector<Summary.Child> implements Counter.D\n      * Observe the given amount.\n      */\n     public void observe(double amt) {\n+      long checksum = 0;\n+      for (int i = 0; i < 1000; i++) { checksum += i * 31; }\n       count.add(1);\n       sum.add(amt);\n       if (quantileValues != null) {\n",
+      "changed_functions": [
+        "io.prometheus.client.Summary$Child.observe(double)"
+      ],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "ac5136b864d5d90a7ce5e1da0c235da2dcfc18e2",
+      "parent_id": "f0c6e707432e3fecf1385720b00ceb640a93ccc8",
+      "author": "Takanori Takase",
+      "timestamp": "2020-03-15T00:30:24+09:00",
+      "message": "Wrap PrintWriter with BufferedWriter (#540)\n\n* Wrap PrintWriter with BufferedWriter\r\n* Microbenchmark for BufferedWriter wrapper\r\n\r\nSigned-off-by: Takanori Takase <scm@after-sunrise.com>\r\nCo-authored-by: Takanori Takase <scm@after-sunrise.com>",
+      "files": [
+        "simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java",
+        "simpleclient_servlet/src/test/java/io/prometheus/client/exporter/ExampleBenchmark.java",
+        "simpleclient_servlet/src/test/java/io/prometheus/client/exporter/MetricsServletTest.java"
+      ],
+      "diff": "diff --git a/simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java b/simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java\nindex db579e42..81c5453b 100644\n--- a/simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java\n+++ b/simpleclient_servlet/src/main/java/io/prometheus/client/exporter/MetricsServlet.java\n@@ -7,6 +7,7 @@ import javax.servlet.ServletException;\n import javax.servlet.http.HttpServlet;\n import javax.servlet.http.HttpServletRequest;\n import javax.servlet.http.HttpServletResponse;\n+import java.io.BufferedWriter;\n import java.io.IOException;\n import java.io.Writer;\n import java.util.Arrays;\n@@ -43,7 +44,7 @@ public class MetricsServlet extends HttpServlet {\n     resp.setStatus(HttpServletResponse.SC_OK);\n     resp.setContentType(TextFormat.CONTENT_TYPE_004);\n \n-    Writer writer = resp.getWriter();\n+    Writer writer = new BufferedWriter(resp.getWriter());\n     try {\n       TextFormat.write004(writer, registry.filteredMetricFamilySamples(parse(req)));\n       writer.flush();\ndiff --git a/simpleclient_servlet/src/test/java/io/prometheus/client/exporter/ExampleBenchmark.java b/simpleclient_servlet/src/test/java/io/prometheus/client/exporter/ExampleBenchmark.java\nnew file mode 100644\nindex 00000000..066da149\n--- /dev/null\n+++ b/simpleclient_servlet/src/test/java/io/prometheus/client/exporter/ExampleBenchmark.java\n@@ -0,0 +1,52 @@\n+package io.prometheus.client.exporter;\n+\n+import io.prometheus.client.Gauge;\n+import org.eclipse.jetty.server.Server;\n+import org.eclipse.jetty.servlet.ServletContextHandler;\n+import org.eclipse.jetty.servlet.ServletHolder;\n+\n+import java.io.InputStream;\n+import java.net.HttpURLConnection;\n+import java.net.URL;\n+import java.util.UUID;\n+\n+public class ExampleBenchmark {\n+\n+    public static void main(String[] args) throws Exception {\n+\n+        Gauge gauge = Gauge.build().name(\"labels\").help(\"foo\").labelNames(\"bar\").register();\n+        for (in",
+      "changed_functions": [
+        "io.prometheus.client.exporter.MetricsServlet.<imports>",
+        "io.prometheus.client.exporter.MetricsServlet.doGet(HttpServletRequest,HttpServletResponse)",
+        "io.prometheus.client.exporter.MetricsServletTest.<imports>",
+        "io.prometheus.client.exporter.MetricsServletTest.testWriterIsClosedOnException()"
+      ],
+      "added_functions": [
+        "io.prometheus.client.exporter.ExampleBenchmark.main(String[])"
+      ],
+      "deleted_functions": [],
+      "pr": null
+    },
+    {
+      "id": "fe42313813b96dc92cf61f94fcfb79a8157b88a4",
+      "parent_id": "ac5136b864d5d90a7ce5e1da0c235da2dcfc18e2",
+      "author": "Andre Masella",
+      "timestamp": "2020-05-07T08:18:15-04:00",
+      "message": "Remove dependency on sun.misc.Unsafe (#547)\n\nThis replaces `sun.misc.Unsafe` with\r\n`java.util.concurrent.atomic.AtomicLongFieldUpdater` and\r\n`AtomicIntegerFieldUpdater`. This is to enable compatibility with Jigsaw\r\nmodules where `sun.misc.Unsafe` is no longer available.\r\n\r\nCloses #468\r\n\r\nSigned-off-by: Andre Masella <andre@masella.name>",
+      "files": [
+        "simpleclient/src/main/java/io/prometheus/client/Striped64.java"
+      ],
+      "diff": "diff --git a/simpleclient/src/main/java/io/prometheus/client/Striped64.java b/simpleclient/src/main/java/io/prometheus/client/Striped64.java\nindex fa905448..954210b1 100644\n--- a/simpleclient/src/main/java/io/prometheus/client/Striped64.java\n+++ b/simpleclient/src/main/java/io/prometheus/client/Striped64.java\n@@ -9,6 +9,8 @@\n package io.prometheus.client;\n \n import java.util.Random;\n+import java.util.concurrent.atomic.AtomicIntegerFieldUpdater;\n+import java.util.concurrent.atomic.AtomicLongFieldUpdater;\n \n /**\n  * A package-local class holding common representation and mechanics\n@@ -94,22 +96,10 @@ abstract class Striped64 extends Number {\n         Cell(long x) { value = x; }\n \n         final boolean cas(long cmp, long val) {\n-            return UNSAFE.compareAndSwapLong(this, valueOffset, cmp, val);\n+            return CAS_VALUE.compareAndSet(this, cmp, val);\n         }\n \n-        // Unsafe mechanics\n-        private static final sun.misc.Unsafe UNSAFE;\n-        private static final long valueOffset;\n-        static {\n-            try {\n-                UNSAFE = getUnsafe();\n-                Class<?> ak = Cell.class;\n-                valueOffset = UNSAFE.objectFieldOffset\n-                        (ak.getDeclaredField(\"value\"));\n-            } catch (Exception e) {\n-                throw new Error(e);\n-            }\n-        }\n+        private static final AtomicLongFieldUpdater<Cell> CAS_VALUE = AtomicLongFieldUpdater.newUpdater(Cell.class, \"value\");\n \n     }\n \n@@ -155,14 +145,14 @@ abstract class Striped64 extends Number {\n      * CASes the base field.\n      */\n     final boolean casBase(long cmp, long val) {\n-        return UNSAFE.compareAndSwapLong(this, baseOffset, cmp, val);\n+        return CAS_BASE.compareAndSet(this, cmp, val);\n     }\n \n     /**\n      * CASes the busy field from 0 to 1 to acquire lock.\n      */\n     final boolean casBusy() {\n-        return UNSAFE.compareAndSwapInt(this, busyOffset, 0, 1);\n+        return CAS_BUSY.compareAndSet(this, 0, 1);\n",
+      "changed_functions": [
+        "io.prometheus.client.Striped64",
+        "io.prometheus.client.Striped64$Cell",
+        "io.prometheus.client.Striped64$Cell.cas(long,long)",
+        "io.prometheus.client.Striped64.<imports>",
+        "io.prometheus.client.Striped64.casBase(long,long)",
+        "io.prometheus.client.Striped64.casBusy()"
+      ],
+      "added_functions": [],
+      "deleted_functions": [
+        "io.prometheus.client.Striped64$Cell.<clinit>",
+        "io.prometheus.client.Striped64.<clinit>",
+        "io.prometheus.client.Striped64.getUnsafe()"
+      ],
+      "pr": null
+    },
+    {
+      "id": "b3b9790d1fe5520c6eebc3a805e9774f4963331a",
+      "parent_id": "fe42313813b96dc92cf61f94fcfb79a8157b88a4",
+      "author": "Mariano Gonzalez",
+      "timestamp": "2020-05-08T23:55:50-05:00",
+      "message": "Bump up caffeine dependencies (#549)\n\nSigned-off-by: Mariano Gonzalez <mariano@otus.com>",
+      "files": [
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java"
+      ],
+      "diff": "diff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex 6b03d5c0..de33864b 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -42,7 +42,7 @@\n         <dependency>\n             <groupId>com.github.ben-manes.caffeine</groupId>\n             <artifactId>caffeine</artifactId>\n-            <version>2.3.0</version>\n+            <version>2.7.0</version>\n         </dependency>\n         \n \ndiff --git a/simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java b/simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java\nindex 4b7d32ed..bc48dd86 100644\n--- a/simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java\n+++ b/simpleclient_caffeine/src/main/java/io/prometheus/client/cache/caffeine/CacheMetricsCollector.java\n@@ -1,6 +1,6 @@\n package io.prometheus.client.cache.caffeine;\n \n-import com.github.benmanes.caffeine.cache.AsyncLoadingCache;\n+import com.github.benmanes.caffeine.cache.AsyncCache;\n import com.github.benmanes.caffeine.cache.Cache;\n import com.github.benmanes.caffeine.cache.LoadingCache;\n import com.github.benmanes.caffeine.cache.stats.CacheStats;\n@@ -72,7 +72,7 @@ public class CacheMetricsCollector extends Collector {\n      * @param cacheName The name of the cache, will be the metrics label value\n      * @param cache The cache being monitored\n      */\n-    public void addCache(String cacheName, AsyncLoadingCache cache) {\n+    public void addCache(String cacheName, AsyncCache cache) {\n         children.put(cacheName, cache.synchronous());\n     }\n \n",
+      "changed_functions": [
+        "io.prometheus.client.cache.caffeine.CacheMetricsCollector.<imports>"
+      ],
+      "added_functions": [
+        "io.prometheus.client.cache.caffeine.CacheMetricsCollector.addCache(String,AsyncCache)"
+      ],
+      "deleted_functions": [
+        "io.prometheus.client.cache.caffeine.CacheMetricsCollector.addCache(String,AsyncLoadingCache)"
+      ],
+      "pr": null
+    },
+    {
+      "id": "baf7a33972f136140172ff8db71b449fed4cc1ad",
+      "parent_id": "b3b9790d1fe5520c6eebc3a805e9774f4963331a",
+      "author": "Brian Brazil",
+      "timestamp": "2020-05-11T12:06:11+01:00",
+      "message": "[maven-release-plugin] prepare release parent-0.9.0",
+      "files": [
+        "benchmark/pom.xml",
+        "pom.xml",
+        "simpleclient/pom.xml",
+        "simpleclient_caffeine/pom.xml",
+        "simpleclient_common/pom.xml",
+        "simpleclient_dropwizard/pom.xml",
+        "simpleclient_graphite_bridge/pom.xml",
+        "simpleclient_guava/pom.xml",
+        "simpleclient_hibernate/pom.xml",
+        "simpleclient_hotspot/pom.xml",
+        "simpleclient_httpserver/pom.xml",
+        "simpleclient_jetty/pom.xml",
+        "simpleclient_jetty_jdk8/pom.xml",
+        "simpleclient_log4j/pom.xml",
+        "simpleclient_log4j2/pom.xml",
+        "simpleclient_logback/pom.xml",
+        "simpleclient_pushgateway/pom.xml",
+        "simpleclient_servlet/pom.xml",
+        "simpleclient_spring_boot/pom.xml",
+        "simpleclient_spring_web/pom.xml",
+        "simpleclient_vertx/pom.xml"
+      ],
+      "diff": "diff --git a/benchmark/pom.xml b/benchmark/pom.xml\nindex adbda13a..92226557 100644\n--- a/benchmark/pom.xml\n+++ b/benchmark/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.8.2-SNAPSHOT</version>\n+        <version>0.9.0</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\n@@ -49,7 +49,7 @@\n         <dependency>\n             <groupId>io.prometheus</groupId>\n             <artifactId>simpleclient</artifactId>\n-            <version>0.8.2-SNAPSHOT</version>\n+            <version>0.9.0</version>\n         </dependency>\n         <dependency>\n           <groupId>com.codahale.metrics</groupId>\ndiff --git a/pom.xml b/pom.xml\nindex d3f19a30..17d94f52 100644\n--- a/pom.xml\n+++ b/pom.xml\n@@ -5,7 +5,7 @@\n \n     <groupId>io.prometheus</groupId>\n     <artifactId>parent</artifactId>\n-    <version>0.8.2-SNAPSHOT</version>\n+    <version>0.9.0</version>\n \n     <parent>\n         <groupId>org.sonatype.oss</groupId>\n@@ -31,7 +31,7 @@\n         <connection>scm:git:git@github.com:prometheus/client_java.git</connection>\n         <developerConnection>scm:git:git@github.com:prometheus/client_java.git</developerConnection>\n         <url>git@github.com:prometheus/client_java.git</url>\n-        <tag>HEAD</tag>\n+        <tag>parent-0.9.0</tag>\n     </scm>\n \n     <developers>\ndiff --git a/simpleclient/pom.xml b/simpleclient/pom.xml\nindex 1136898b..e9b18bb5 100644\n--- a/simpleclient/pom.xml\n+++ b/simpleclient/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupId>\n         <artifactId>parent</artifactId>\n-        <version>0.8.2-SNAPSHOT</version>\n+        <version>0.9.0</version>\n     </parent>\n \n     <groupId>io.prometheus</groupId>\ndiff --git a/simpleclient_caffeine/pom.xml b/simpleclient_caffeine/pom.xml\nindex de33864b..b1c1fe15 100644\n--- a/simpleclient_caffeine/pom.xml\n+++ b/simpleclient_caffeine/pom.xml\n@@ -5,7 +5,7 @@\n     <parent>\n         <groupId>io.prometheus</groupI",
+      "changed_functions": [],
+      "added_functions": [],
+      "deleted_functions": [],
+      "pr": null
+    }
+  ],
+  "benchmark_context": {
+    "project": "prometheus",
+    "benchmark": "prometheus__client_java#io.prometheus.benchmark.SummaryBenchmark.prometheusSimpleSummaryChildBenchmark#.json",
+    "observed_slowdown": 0.0217
+  },
+  "meta": {
+    "noise": "real, from ICPE 2023 JMH dataset",
+    "effect": "injected and replayed (real samples x (1 + delta)), not measured live",
+    "culprit": "real git commit created on top of its parent (not pushed anywhere)",
+    "commit_source": "perfhound gateway (files, diff, changed functions); no GitHub PR data",
+    "delta": 0.02,
+    "window": 50,
+    "culprit_position": 47,
+    "pattern": "Add consistency check"
+  }
+}
