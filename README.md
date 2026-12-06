@@ -11,6 +11,9 @@ the changed Java/Python **functions** (tree-sitter) and, with a GitHub token, th
 
 ## Files
 
+Latest results: **[RESULTS.md](RESULTS.md)**.
+
+
 | File | What it does |
 |---|---|
 | `gateway_adapter.py` | Opens the PERFHOUND gateway on a repository and turns its `CandidateCommit`s into the commit format all steps use. |
@@ -20,6 +23,7 @@ the changed Java/Python **functions** (tree-sitter) and, with a GitHub token, th
 | `step4_hybrid_retrieval.py` | BM25 + embeddings ranker (Reciprocal Rank Fusion) over message, files, **changed functions** and added code. |
 | `step5_llm_ranker.py` | LLM ranker, one commit per prompt (pointwise, score 0–10 + reason). Model-agnostic: Claude API, any OpenAI-compatible server (e.g. Ollama) or `mock`. Every answer is cached in `llm_cache/`. |
 | `step6_sprt_check.py` | Checks SPRT's error rates with 2,000 A/A and A/B tests per setting. |
+| `step8_breakdown.py` | Splits the step3 results by history length (20/50/100) and slowdown (1–10 %): `breakdown.md`, `breakdown.png`. |
 | `step7_real_repo.py` | **Real repositories**: GitHub link / compare link / local folder + `good`/`bad` → gateway → BM25, hybrid and LLM ranking → `reports/<name>.md`. |
 
 ## Run
@@ -34,6 +38,7 @@ python step1_make_instances.py             # 24 instances via the gateway
 python step4_hybrid_retrieval.py           # retrieval quality
 python step5_llm_ranker.py                 # LLM ranking quality (set LLM_PROVIDER first, see below)
 python step3_run.py                        # all methods: accuracy and benchmark runs
+python step8_breakdown.py                  # results by window and slowdown
 python step6_sprt_check.py                 # SPRT false alarms / detection (5-15 min)
 ```
 

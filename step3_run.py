@@ -8,8 +8,8 @@ import random
 import matplotlib.pyplot as plt
 
 from step2_sprt import Benchmark, fixed_test, sprt_test
-from step4_hybrid_retrieval import hybrid_rank
-from step5_llm_ranker import llm_rank
+from step4_hybrid_retrieval import bm25_scores, build_query, commit_text, hybrid_rank, ranks
+from step5_llm_ranker import PROVIDER, llm_rank
 
 KEYWORDS = ["for (", "while (", "new ", "String.format", "contains(", "synchronized", "Files."]
 
@@ -68,6 +68,19 @@ def ranked_search(instance, bench, test, ranker=rank_commits):
     return ids[hi] if hi - lo == 1 else None
 
 
+def bm25_rank(instance):
+    """BM25 alone (message, files, gateway function names, added code)."""
+    r = ranks(bm25_scores(build_query(instance), [commit_text(c) for c in instance["commits"]]))
+    ids = [c["id"] for c in instance["commits"]]
+    return [ids[i] for i in sorted(range(len(ids)), key=lambda i: r[i])]
+
+
+def oracle(instance):
+    """Lower bound only: the culprit first. Uses the answer, so it is NOT a method."""
+    ids = [c["id"] for c in instance["commits"]]
+    return [instance["culprit_id"]] + [i for i in ids if i != instance["culprit_id"]]
+
+
 def chronological(instance):
     return [c["id"] for c in instance["commits"]]
 
@@ -76,6 +89,11 @@ def random_order(instance):
     ids = chronological(instance)
     random.Random(instance["instance_id"]).shuffle(ids)
     return ids
+
+USE_LLM = PROVIDER != "mock"
+if not USE_LLM:
+    print("No LLM configured (LLM_PROVIDER not set): LLM methods are skipped, not faked.\n"
+          "Set LLM_PROVIDER (see step5_llm_ranker.py) and run again to add them.\n")
 
 rows = []
 for path in sorted(glob.glob("instances/*.json")):
@@ -89,15 +107,19 @@ for path in sorted(glob.glob("instances/*.json")):
         "Linear scan + SPRT": (linear_scan, sprt),
         "Random order + SPRT": (lambda i, b, t: ranked_search(i, b, t, random_order), sprt),
         "Keyword ranker + SPRT": (ranked_search, sprt),
+        "BM25 + SPRT": (lambda i, b, t: ranked_search(i, b, t, bm25_rank), sprt),
         "Hybrid retrieval + SPRT": (lambda i, b, t: ranked_search(i, b, t, hybrid_rank), sprt),
-        "LLM rank, 10 runs": (lambda i, b, t: ranked_search(i, b, t, llm_rank), fixed_test),
-        "LLM rank + SPRT (ours)": (lambda i, b, t: ranked_search(i, b, t, llm_rank), sprt),
     }
+    if USE_LLM:
+        methods["LLM rank, 10 runs"] = (lambda i, b, t: ranked_search(i, b, t, llm_rank), fixed_test)
+        methods["LLM rank + SPRT (ours)"] = (lambda i, b, t: ranked_search(i, b, t, llm_rank), sprt)
+    methods["Oracle order + SPRT (bound)"] = (lambda i, b, t: ranked_search(i, b, t, oracle), sprt)
     for name, (search, test) in methods.items():
         bench = Benchmark(measurements)
         found = search(instance, bench, test)
         correct = found == instance["culprit_id"]
         rows.append({"instance": instance["instance_id"], "delta": instance["meta"]["delta"],
+                     "window": instance["meta"].get("window", len(instance["commits"]) - 1),
                      "method": name, "correct": correct, "executions": bench.executions})
         print(f"{instance['instance_id']:14} {name:37} correct={correct}  runs={bench.executions}")
 
@@ -118,9 +140,11 @@ for name in dict.fromkeys(r["method"] for r in rows):
     avg_runs.append(runs)
 
 plt.figure(figsize=(9, 4.5))
-plt.barh(names, avg_runs, color=["grey"] * (len(names) - 1) + ["tab:blue"])
+colors = ["tab:blue" if "(ours)" in n else "lightgrey" if "(bound)" in n else "grey" for n in names]
+plt.barh(names, avg_runs, color=colors)
+plt.gca().invert_yaxis()
 plt.xlabel("average benchmark runs needed")
-plt.title("Cost of finding the culprit commit")
+plt.title(f"Cost of finding the culprit commit ({len(rows) // len(names)} instances)")
 plt.tight_layout()
 plt.savefig("results.png", dpi=150)
 print("\nSaved results.csv and results.png")
